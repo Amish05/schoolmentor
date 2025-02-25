@@ -1,0 +1,45 @@
+// ignore_for_file: camel_case_types
+
+import 'package:flutter/material.dart';
+import 'package:school_mentor/tutorialButton.dart';
+import 'package:school_mentor/principalModule/meeting/meetingHometabs.dart';
+
+class MeetingHome extends StatefulWidget {
+  const MeetingHome({super.key});
+
+  @override
+  State<MeetingHome> createState() => _MeetingHomeState();
+}
+
+class _MeetingHomeState extends State<MeetingHome> {
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          centerTitle: true,
+          title: const Text(
+            'Meetings',
+            style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: Color.fromARGB(255, 51, 51, 51)),
+          ),
+        ),
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            children: [
+              TutorialButton(),
+              SizedBox(
+                height: 10,
+              ),
+              MeetingHometabs(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
