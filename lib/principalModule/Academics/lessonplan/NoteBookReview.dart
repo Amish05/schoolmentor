@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:school_mentor/ServerUser.dart';
-import 'package:school_mentor/principalModule/Academics/lessonplan/LessonPlanhome.dart';
 import 'package:school_mentor/principalModule/Academics/Academics.dart';
 
 class NoteBookreview extends StatefulWidget {

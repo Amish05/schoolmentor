@@ -94,24 +94,28 @@ class _ETUBEState extends State<ETUBE> {
             ],
           ),
         ),
-        body: Column(
-          children: [
-            const TutorialButton(),
-            TabBar(
-              indicatorColor: Colors.blue,
-              labelColor: Colors.blue,
-              unselectedLabelColor: Colors.grey,
-              isScrollable: true,
-              tabs: categories.map((category) => Tab(text: category)).toList(),
-            ),
-            Expanded(
-              child: TabBarView(
-                children: categories.map((category) {
-                  return _buildVideoListView(category);
-                }).toList(),
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const TutorialButton(),
+              TabBar(
+                indicatorColor: Colors.blue,
+                labelColor: Colors.blue,
+                unselectedLabelColor: Colors.grey,
+                isScrollable: true,
+                tabs:
+                    categories.map((category) => Tab(text: category)).toList(),
               ),
-            ),
-          ],
+              Expanded(
+                child: TabBarView(
+                  children: categories.map((category) {
+                    return _buildVideoListView(category);
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

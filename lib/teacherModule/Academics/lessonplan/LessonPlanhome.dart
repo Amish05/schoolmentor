@@ -24,7 +24,7 @@ class LessonPlanHome extends StatefulWidget {
 
 class _LessonPlanHomeState extends State<LessonPlanHome> {
   bool isLoading = false;
-  List<dynamic> filteredIds = [];
+  List<dynamic> filteredbookworkIds = [];
 
   @override
   void initState() {
@@ -55,7 +55,7 @@ class _LessonPlanHomeState extends State<LessonPlanHome> {
         final data = json.decode(response.body);
 
         if (data.containsKey('results') && data['results'] is List) {
-          filteredIds = data['results']
+          filteredbookworkIds = data['results']
               .where((item) =>
                   item["section"]["id"].toString() == widget.section_id &&
                   item['syllabus']['id'].toString() == widget.syllabus_id)
@@ -63,24 +63,24 @@ class _LessonPlanHomeState extends State<LessonPlanHome> {
               .toList();
 
           setState(() {
-            filteredIds = filteredIds;
+            filteredbookworkIds = filteredbookworkIds;
           });
         } else {
           print('Error: "results" key is missing or not a list.');
           setState(() {
-            filteredIds = [];
+            filteredbookworkIds = [];
           });
         }
       } else {
         print('Failed to load data. Status code: ${response.statusCode}');
         setState(() {
-          filteredIds = [];
+          filteredbookworkIds = [];
         });
       }
     } catch (e) {
       print('Error fetching data: $e');
       setState(() {
-        filteredIds = [];
+        filteredbookworkIds = [];
       });
     } finally {
       setState(() {
@@ -116,7 +116,7 @@ class _LessonPlanHomeState extends State<LessonPlanHome> {
                   const SizedBox(height: 10),
                   if (isLoading == false)
                     LessonPlanHomePagetabs(
-                      lessonPlanId: filteredIds,
+                      filteredbookworkIds: filteredbookworkIds,
                       calss_id: widget.calss_id,
                       syllabus_id: widget.syllabus_id,
                       section_id: widget.section_id,

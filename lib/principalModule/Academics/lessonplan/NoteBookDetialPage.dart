@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:school_mentor/principalModule/Academics/lessonplan/NoteBookReview.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/tutorialButton.dart';
-import 'package:school_mentor/principalModule/quiz/question.dart';
 
 class NoteBookDetail extends StatefulWidget {
   final String dlp;
@@ -55,7 +54,7 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                 children: [
                   Container(
                     width: 1,
-                    height: 112,
+                    height: 107,
                     color: const Color.fromARGB(86, 158, 158, 158),
                   ),
                   Column(
@@ -127,7 +126,7 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                   ),
                   Container(
                     width: 1,
-                    height: 112,
+                    height: 107,
                     color: const Color.fromARGB(86, 158, 158, 158),
                   ),
                   Column(
@@ -199,7 +198,7 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                   ),
                   Container(
                     width: 1,
-                    height: 112,
+                    height: 107,
                     color: const Color.fromARGB(86, 158, 158, 158),
                   ),
                 ],

@@ -25,10 +25,7 @@ class _AcademicsPagetabsState extends State<AcademicsPagetabs> {
     'Lesson Plans',
     'Calendars',
   ];
-  final List<String> NoticeBoard_tab = [
-    'Add Notice Board',
-    'View Notice Board',
-  ];
+  
   int selectedIndex = 0;
 
   @override
