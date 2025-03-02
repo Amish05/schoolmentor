@@ -6,8 +6,9 @@ import 'package:school_mentor/principalModule/Academics/AcademicsPagetabs.dart';
 import 'package:school_mentor/tutorialButton.dart';
 
 class Academics extends StatefulWidget {
-
-  const Academics({super.key, });
+  const Academics({
+    super.key,
+  });
 
   @override
   State<Academics> createState() => _AcademicsState();
@@ -37,9 +38,7 @@ class _AcademicsState extends State<Academics> {
               SizedBox(
                 height: 10,
               ),
-              AcademicsPagetabs(
-                
-              ),
+              AcademicsPagetabs(),
             ],
           ),
         ),

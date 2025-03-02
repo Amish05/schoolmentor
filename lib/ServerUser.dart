@@ -2,21 +2,23 @@ class ServerUser {
   final String baseUrl;
   String userToken;
   String userId;
+  String idfrom_Member;
   String phoneNo;
   String school_id;
 
   static final ServerUser _instance = ServerUser._internal(
     baseUrl: 'http://142.93.216.46',
-    userToken:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzQwOTE0MTEzLCJpYXQiOjE3NDAzMDkzMTMsImp0aSI6ImY1YWY3MGU3OWE0MTQ4YjI4MmFlZjkwYTg2NTc1Y2EwIiwidXNlcl9pZCI6NX0.BuAWo0riPpENI6t4WLbpysUxLpZSjRn_noaeEwNNuZ8',
-    userId: '7',
+    userToken: '',
+    userId: '',
     phoneNo: '',
-    school_id: '3',
+    school_id: '',
+    idfrom_Member: '',
   );
 
-  factory ServerUser() => _instance; 
+  factory ServerUser() => _instance;
 
   ServerUser._internal({
+    required this.idfrom_Member,
     required this.baseUrl,
     required this.userToken,
     required this.userId,
@@ -38,5 +40,9 @@ class ServerUser {
 
   void updateUserSchoolId({required String Schoolid}) {
     school_id = Schoolid;
+  }
+
+  void updateUseridfromMember({required String idfromMember}) {
+    idfrom_Member = idfromMember;
   }
 }

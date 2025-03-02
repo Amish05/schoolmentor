@@ -2,8 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:school_mentor/principalModule/Academics/Submisssion/gradewisenotebookpage.dart';
+import 'package:school_mentor/principalModule/Academics/Submisssion/teacherwizenotebookpage.dart';
 import 'package:school_mentor/principalModule/calender/calender.dart';
 import 'package:school_mentor/roundButton.dart';
+import 'dart:convert';
+import 'package:school_mentor/ServerUser.dart';
+import 'package:http/http.dart' as http;
 
 class SubmissionHome extends StatefulWidget {
   @override
@@ -11,15 +16,20 @@ class SubmissionHome extends StatefulWidget {
 }
 
 class _SubmissionHomeState extends State<SubmissionHome> {
-  late String selectedGrade;
   late String selectedTeacher;
   late String TeacherLabel;
-  late String GradeLabel;
   late List<String> Teacher;
-  late List<String> Grade;
+
+  bool isLoadingClasses = false;
+  bool isLoadingSections = false;
+  bool isLoadingAttendance = false;
+  late String selectedClass;
   late String selectedSection;
+  late String ClassLabel;
   late String SectionLabel;
-  late List<String> Section;
+  late List<Map<String, String>> classes;
+  late List<Map<String, String>> sections;
+  late Map<String, List<int>> teacherNotebookMap;
   late String datefrom;
   late String dateTo;
   final List<String> LessonPlan_tab = [
@@ -27,120 +37,285 @@ class _SubmissionHomeState extends State<SubmissionHome> {
     'Teacher Wise',
   ];
   int selectedIndex = 0;
-
-  void _showPopup(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: MediaQuery.of(context).size.width * 0.3,
-                height: 41.5,
-                decoration: const BoxDecoration(
-                  image: DecorationImage(
-                      image: AssetImage('images/logowithtitel.png'),
-                      fit: BoxFit.fitWidth),
-                ),
-              ),
-              const SizedBox(height: 10.0),
-              const Text(
-                "Notebook",
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8.0),
-              const Text(
-                "To access submission details, you should request your teachers to submit their lesson plans.",
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text(
-                      "No",
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text(
-                      "Yes",
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            ],
-          ),
-        );
-      },
-    );
-  }
+  late String NoteBooktypeLabel;
+  bool isLoadingNoteBookType = true;
+  List<String> NoteBooktype = [];
+  List<String> NoteBookName = [];
+  String? selectedNoteBooktype;
+  bool isLoading = false;
+  late List<dynamic> filteredNoteBookIds = [];
+  late List notebookdatabyteacher;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    DateFormat('MMMM').format(now);
 
-    datefrom = DateFormat('dd-MM-yyyy').format(now);
-    dateTo = DateFormat('dd-MM-yyyy').format(now);
-    GradeLabel = 'Grade';
-    TeacherLabel = 'Teacher';
-    SectionLabel = 'Section';
-    Grade = [
-      'Grade 1',
-      'Grade 2',
-      'Grade 3',
-      'Grade 4',
-      'Grade 5',
-      'Grade 6',
-    ];
-    Section = [
-      'A',
-      'B',
-      'C',
-      'D',
-      'E',
-    ];
-    Teacher = [
-      'Ali',
-      'Ahmed',
-      'Umer',
-      'Basit',
-    ];
-    selectedTeacher = Teacher.first;
-    selectedGrade = Grade.first;
-    selectedSection = Section.first;
+    datefrom = '';
+    dateTo = '';
+
+    TeacherLabel = 'Select Teacher';
+    selectedClass = '';
+    selectedSection = '';
+    ClassLabel = 'Select Class';
+    SectionLabel = 'Select Section';
+    selectedTeacher = '';
+    teacherNotebookMap = {};
+    classes = [];
+    filteredNoteBookIds = [];
+    notebookdatabyteacher = [];
+    sections = [];
+
+    Teacher = [];
+    fetchClasses();
+  }
+
+  Future<void> fetchClasses() async {
+    setState(() {
+      isLoadingClasses = true;
+    });
+
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/launchsetup/${ServerUser().userId}/class/');
+    final response = await http.get(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      setState(() {
+        classes = data['results']
+            .map<Map<String, String>>((item) => {
+                  'id': item['id'].toString(),
+                  'name': item['name'].toString(),
+                })
+            .toList();
+        isLoadingClasses = false;
+      });
+    } else {
+      setState(() {
+        isLoadingClasses = false;
+      });
+    }
+  }
+
+  Future<void> fetchSections(String classId) async {
+    setState(() {
+      isLoadingSections = true;
+    });
+
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/launchsetup/${ServerUser().userId}/class/$classId/');
+    final response = await http.get(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      setState(() {
+        sections = data['section']
+            .map<Map<String, String>>((item) => {
+                  'id': item['id'].toString(),
+                  'name': item['name'].toString(),
+                })
+            .toList();
+        isLoadingSections = false;
+      });
+    } else {
+      setState(() {
+        isLoadingSections = false;
+      });
+    }
+  }
+
+  Future<void> fetchNoteBooklessonplan() async {
+    setState(() {
+      isLoading = true;
+      isLoadingNoteBookType = true;
+    });
+
+    final String apiUrl =
+        "${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/notebook/lesson-plan/";
+    try {
+      final response = await http.get(
+        Uri.parse(apiUrl),
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data.containsKey('results') && data['results'] is List) {
+          List<dynamic> results = data['results'];
+          List<dynamic> filteredResults = results.where((item) {
+            return item["grade"]["id"].toString() == selectedClass &&
+                item["section"]["id"].toString() == selectedSection;
+          }).toList();
+
+          filteredNoteBookIds =
+              filteredResults.map<int>((item) => item["id"] as int).toList();
+
+          NoteBooktype = filteredResults
+              .map<String>(
+                  (item) => (item["unit_name"] ?? "Unknown").toString())
+              .toList();
+          NoteBookName = filteredResults
+              .map<String>(
+                  (item) => (item["syllabus"]['name'] ?? "Unknown").toString())
+              .toList();
+          setState(() {
+            isLoading = false;
+            isLoadingNoteBookType = false;
+            filteredNoteBookIds = filteredNoteBookIds;
+            NoteBooktype = NoteBooktype;
+            NoteBookName = NoteBookName;
+            selectedNoteBooktype = NoteBooktype.first;
+          });
+        } else {
+          print('Error: "results" key is missing or not a list.');
+          setState(() {
+            isLoading = false;
+            isLoadingNoteBookType = false;
+            filteredNoteBookIds = [];
+            NoteBooktype = [];
+            NoteBookName = [];
+          });
+        }
+      } else {
+        print('Failed to load data. Status code: ${response.statusCode}');
+        setState(() {
+          isLoading = false;
+          isLoadingNoteBookType = false;
+          filteredNoteBookIds = [];
+          NoteBooktype = [];
+          NoteBookName = [];
+        });
+      }
+    } catch (e) {
+      print('Error fetching data: $e');
+      setState(() {
+        isLoading = false;
+        isLoadingNoteBookType = false;
+        filteredNoteBookIds = [];
+        NoteBooktype = [];
+        NoteBookName = [];
+      });
+    }
+  }
+
+  Future<void> fetchNoteBooklessonplanforTeacher() async {
+    setState(() {
+      isLoadingClasses = true;
+      isLoadingNoteBookType = true;
+    });
+
+    final String apiUrl =
+        "${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/notebook/lesson-plan/";
+
+    try {
+      final response = await http.get(
+        Uri.parse(apiUrl),
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data.containsKey('results') && data['results'] is List) {
+          List<dynamic> results = data['results'];
+          // Parse "from" date assuming dd-mm-yyyy format.
+          List<String> fromParts = datefrom.split('-');
+          int fromDay = int.parse(fromParts[0]);
+          int fromMonth = int.parse(fromParts[1]);
+          int fromYear = int.parse(fromParts[2]);
+          DateTime fromDate = DateTime(fromYear, fromMonth, fromDay);
+
+          // Parse "to" date and set time to the end of the day (23:59:59)
+          List<String> toParts = dateTo.split('-');
+          int toDay = int.parse(toParts[0]);
+          int toMonth = int.parse(toParts[1]);
+          int toYear = int.parse(toParts[2]);
+          DateTime toDate = DateTime(toYear, toMonth, toDay, 23, 59, 59);
+
+          // Filter results based on updated_at date.
+          List<dynamic> filteredResults = results.where((result) {
+            if (result['updated_at'] == null) return false;
+            DateTime updatedAt = DateTime.parse(result['updated_at']);
+            return (updatedAt.isAfter(fromDate) ||
+                    updatedAt.isAtSameMomentAs(fromDate)) &&
+                (updatedAt.isBefore(toDate) ||
+                    updatedAt.isAtSameMomentAs(toDate));
+          }).toList();
+
+          List<String> teacherNames = [];
+          for (var result in filteredResults) {
+            var createdBy = result['created_by_detail'];
+            if (createdBy != null &&
+                createdBy is Map &&
+                createdBy.containsKey('name') &&
+                createdBy['name'].toString().isNotEmpty) {
+              teacherNames.add(createdBy['name']);
+            }
+          }
+
+          for (var result in filteredResults) {
+            var createdBy = result['created_by_detail'];
+            if (createdBy != null &&
+                createdBy is Map &&
+                createdBy.containsKey('name') &&
+                createdBy['name'].toString().isNotEmpty) {
+              String teacherName = createdBy['name'];
+              int notebookId = result['id'];
+              if (teacherNotebookMap.containsKey(teacherName)) {
+                teacherNotebookMap[teacherName]!.add(notebookId);
+              } else {
+                teacherNotebookMap[teacherName] = [notebookId];
+              }
+            }
+          }
+
+          setState(() {
+            isLoadingClasses = false;
+            isLoadingNoteBookType = false;
+            notebookdatabyteacher = filteredResults;
+            Teacher = teacherNames.toSet().toList();
+          });
+        } else {
+          print('Error: "results" key is missing or not a list.');
+          setState(() {
+            isLoadingClasses = false;
+            isLoadingNoteBookType = false;
+            notebookdatabyteacher = [];
+            Teacher = [];
+          });
+        }
+      } else {
+        print('Failed to load data. Status code: ${response.statusCode}');
+        setState(() {
+          isLoadingClasses = false;
+          isLoadingNoteBookType = false;
+          notebookdatabyteacher = [];
+          Teacher = [];
+        });
+      }
+    } catch (e) {
+      print('Error fetching data: $e');
+      setState(() {
+        isLoadingClasses = false;
+        isLoadingNoteBookType = false;
+        notebookdatabyteacher = [];
+        Teacher = [];
+      });
+    }
   }
 
   @override
@@ -222,22 +397,59 @@ class _SubmissionHomeState extends State<SubmissionHome> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildDropdownField(
-                  labelText: 'Grade',
-                  value: selectedGrade.toString(),
-                  items: Grade,
-                  onChanged: (value) => setState(() {
-                    selectedGrade = value!;
-                    GradeLabel = value;
-                  }),
+                  labelTitel: 'Select Class',
+                  labelText: ClassLabel,
+                  value: classes.map((e) => e['id']).contains(selectedClass)
+                      ? selectedClass
+                      : null,
+                  items: classes
+                      .map((classItem) => DropdownMenuItem<String>(
+                            value: classItem['id']!,
+                            child: Text(
+                              classItem['name']!,
+                              style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Color.fromARGB(255, 77, 74, 74)),
+                            ),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedClass = value!;
+                      ClassLabel = classes.firstWhere(
+                          (classItem) => classItem['id'] == value)['name']!;
+                      selectedSection = '';
+                      SectionLabel = 'Select Section';
+                      fetchSections(value);
+                    });
+                  },
+                  isLoading: isLoadingClasses,
                 ),
                 _buildDropdownField(
-                  labelText: 'Section',
-                  value: selectedSection.toString(),
-                  items: Section,
-                  onChanged: (value) => setState(() {
-                    selectedSection = value!;
-                    SectionLabel = value;
-                  }),
+                  labelTitel: 'Select Section',
+                  labelText: SectionLabel,
+                  value: sections.map((e) => e['id']).contains(selectedSection)
+                      ? selectedSection
+                      : null,
+                  items: sections
+                      .map((sectionItem) => DropdownMenuItem<String>(
+                            value: sectionItem['id']!,
+                            child: Text(
+                              sectionItem['name']!,
+                              style: const TextStyle(
+                                  fontSize: 18,
+                                  color: Color.fromARGB(255, 77, 74, 74)),
+                            ),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedSection = value!;
+                      SectionLabel = sections.firstWhere(
+                          (sectionItem) => sectionItem['id'] == value)['name']!;
+                    });
+                  },
+                  isLoading: isLoadingSections,
                 ),
               ],
             ),
@@ -248,8 +460,21 @@ class _SubmissionHomeState extends State<SubmissionHome> {
           RoundedButton(
             textColor: Colors.white,
             color: const Color.fromRGBO(78, 116, 249, 1),
-            text: 'View Submissions',
-            onPressed: () => _showPopup(context),
+            text: 'Select NoteBook',
+            onPressed: () async {
+              await fetchNoteBooklessonplan();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GradewizeNotebookpage(
+                    selectedNoteBook: selectedNoteBooktype,
+                    filteredNoteBookIds: filteredNoteBookIds,
+                    calss_id: selectedClass,
+                    section_id: selectedSection,
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(
             height: 20,
@@ -266,7 +491,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
           const SizedBox(
             height: 8,
           ),
-          _buildSelectLeaveDates(),
+          _buildSelectDates(),
           const SizedBox(
             height: 8,
           ),
@@ -285,13 +510,24 @@ class _SubmissionHomeState extends State<SubmissionHome> {
               ),
             ),
             child: _buildDropdownField(
-              labelText: 'Teacher',
-              value: selectedTeacher.toString(),
-              items: Teacher,
-              onChanged: (value) => setState(() {
-                selectedTeacher = value!;
-                TeacherLabel = value;
-              }),
+              labelTitel: 'Select teacher',
+              labelText: TeacherLabel,
+              value: Teacher.contains(selectedTeacher) ? selectedTeacher : null,
+              items: Teacher.map((teacherName) => DropdownMenuItem<String>(
+                    value: teacherName,
+                    child: Text(
+                      teacherName,
+                      style: const TextStyle(
+                          fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
+                    ),
+                  )).toList(),
+              onChanged: (value) {
+                setState(() {
+                  selectedTeacher = value!;
+                  TeacherLabel = value;
+                });
+              },
+              isLoading: isLoadingClasses,
             ),
           ),
           const SizedBox(
@@ -301,7 +537,21 @@ class _SubmissionHomeState extends State<SubmissionHome> {
             textColor: Colors.white,
             color: const Color.fromRGBO(78, 116, 249, 1),
             text: 'View Submissions',
-            onPressed: () => _showPopup(context),
+            onPressed: () async {
+              if (teacherNotebookMap.containsKey(selectedTeacher)) {
+                List<int>? notebooksForTeacher =
+                    teacherNotebookMap[selectedTeacher];
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => teacherwizenotebookpage(
+                      NoteBookdata: notebooksForTeacher,
+                    ),
+                  ),
+                );
+              }
+            },
           ),
           const SizedBox(
             height: 20,
@@ -311,7 +561,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
     );
   }
 
-  Widget _buildSelectLeaveDates() {
+  Widget _buildSelectDates() {
     return Column(
       children: [
         Container(
@@ -334,16 +584,17 @@ class _SubmissionHomeState extends State<SubmissionHome> {
               const Padding(
                 padding: EdgeInsets.only(left: 15.0),
                 child: Text(
-                  'Select Leave Dates',
+                  'Select Dates',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    color: Color.fromRGBO(255, 255, 255, 1),
+                    color: Colors.white,
                     height: 2,
                   ),
                 ),
               ),
+              // "From" Date Selector
               Container(
                 height: 52,
                 width: MediaQuery.of(context).size.width * 0.9,
@@ -367,17 +618,17 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                               fontFamily: 'Poppins',
                               fontWeight: FontWeight.w400,
                               fontSize: 10,
-                              color: Color.fromRGBO(255, 255, 255, 1),
+                              color: Colors.white,
                               height: 2,
                             ),
                           ),
                           Text(
-                            datefrom,
+                            datefrom, // Ensure datefrom is defined in your State
                             style: const TextStyle(
                               fontFamily: 'Poppins',
                               fontWeight: FontWeight.w400,
                               fontSize: 14,
-                              color: Color.fromRGBO(255, 255, 255, 1),
+                              color: Colors.white,
                               height: 2,
                             ),
                           ),
@@ -398,6 +649,11 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                                     setState(() {
                                       datefrom = '$day-$month-$year';
                                     });
+                                    // Check if both dates have been selected
+                                    if (datefrom.isNotEmpty &&
+                                        dateTo.isNotEmpty) {
+                                      fetchNoteBooklessonplanforTeacher();
+                                    }
                                     Navigator.of(context).pop();
                                   },
                                   events: [], // Pass your list of events here
@@ -412,6 +668,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                   ],
                 ),
               ),
+              // "To" Date Selector
               Container(
                 height: 52,
                 width: MediaQuery.of(context).size.width * 0.9,
@@ -435,17 +692,17 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                               fontFamily: 'Poppins',
                               fontWeight: FontWeight.w400,
                               fontSize: 10,
-                              color: Color.fromRGBO(255, 255, 255, 1),
+                              color: Colors.white,
                               height: 2,
                             ),
                           ),
                           Text(
-                            dateTo,
+                            dateTo, // Ensure dateTo is defined in your State
                             style: const TextStyle(
                               fontFamily: 'Poppins',
                               fontWeight: FontWeight.w400,
                               fontSize: 14,
-                              color: Color.fromRGBO(255, 255, 255, 1),
+                              color: Colors.white,
                               height: 2,
                             ),
                           ),
@@ -466,6 +723,11 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                                     setState(() {
                                       dateTo = '$day-$month-$year';
                                     });
+                                    // Check if both dates have been selected
+                                    if (datefrom.isNotEmpty &&
+                                        dateTo.isNotEmpty) {
+                                      fetchNoteBooklessonplanforTeacher();
+                                    }
                                     Navigator.of(context).pop();
                                   },
                                   events: [], // Pass your list of events here
@@ -488,10 +750,12 @@ class _SubmissionHomeState extends State<SubmissionHome> {
   }
 
   Widget _buildDropdownField({
+    required String labelTitel,
     required String labelText,
-    required String value,
-    required List<String> items,
+    required String? value,
+    required List<DropdownMenuItem<String>> items,
     required Function(String?) onChanged,
+    required bool isLoading,
   }) {
     return Container(
       height: 52,
@@ -503,32 +767,32 @@ class _SubmissionHomeState extends State<SubmissionHome> {
       ),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
+          padding:
+              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
+          child: isLoading
+              ? const CircularProgressIndicator(
+                  color: Color.fromARGB(255, 93, 216, 208),
+                )
+              : DropdownButtonFormField<String>(
+                  value: value,
+                  isExpanded: true,
+                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
+                  decoration: const InputDecoration.collapsed(hintText: ''),
+                  style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 18,
+                      color: Color.fromARGB(255, 77, 74, 74)),
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: Colors.white),
+                  hint: Text(
                     // Set hint to show when nothing is chosen
                     labelText,
                     style: const TextStyle(
                         fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
                   ),
-            items: items
-                .map((item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    ))
-                .toList(),
-            onChanged: onChanged,
-          ),
+                  items: items,
+                  onChanged:items.isNotEmpty ? onChanged : null,
+                ),
         ),
       ),
     );

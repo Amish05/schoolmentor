@@ -250,7 +250,7 @@ class _AttendanceRecordState extends State<AttendanceRecord> {
                         fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
                   ),
             items: items,
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

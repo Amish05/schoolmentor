@@ -526,7 +526,7 @@ class _syllabusTabsState extends State<syllabusTabs> {
                       ),
                     ))
                 .toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

@@ -25,7 +25,6 @@ class _attendanceTabState extends State<attendanceTab> {
   bool isLoadingClasses = false;
   bool isLoadingSections = false;
   bool isLoadingAttendance = false;
-
   late String selectedClass;
   late String selectedSection;
   late String ClassLabel;
@@ -135,16 +134,18 @@ class _attendanceTabState extends State<attendanceTab> {
       setState(() {
         students = (data['results'] as List).map((student) {
           String status = student['attendance_detail']['status'];
+          int attendanceId = student['attendance_detail']['id'] ?? 0;
           return StudentAttendanceData(
             name: '${student['first_name']} ${student['last_name']}',
             sOrO: student['father_name'],
-            attendance_id: student['attendance_detail']['id'].toString(),
+            attendance_id: attendanceId,
             student_id: student['id'].toString(),
             isPresent: status == 'Present',
             isAbsent: status == 'Absent',
             isOnLeave: status == 'Leave',
           );
         }).toList();
+
         isLoadingAttendance = false;
       });
     } else {
@@ -193,6 +194,27 @@ class _attendanceTabState extends State<attendanceTab> {
       body: json.encode({
         'status': status,
       }),
+    );
+
+    if (response.statusCode == 200) {
+      print('Attendance marked for student $studentId with status $status');
+    } else {
+      print('Failed to mark attendance: ${response.statusCode}');
+      print('Response body: ${response.body}');
+    }
+  }
+
+  Future<void> MarkAttendanceStatus(String studentId, String status) async {
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/student/$studentId/attendance/mark/');
+    final response = await http.post(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+        'Content-Type': 'application/json',
+      },
+      body:
+          json.encode({'status': status, "date": datefrom, "plateform": "App"}),
     );
 
     if (response.statusCode == 200) {
@@ -378,7 +400,7 @@ class _attendanceTabState extends State<attendanceTab> {
     required String labelText,
     required String? value,
     required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
+    required Function(String?)? onChanged,
     required bool isLoading,
   }) {
     return Container(
@@ -391,13 +413,16 @@ class _attendanceTabState extends State<attendanceTab> {
       ),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
+          padding:
+              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
           child: isLoading
               ? const CircularProgressIndicator(
-              color: Color.fromARGB(255, 93, 216, 208),
-                              )
+                  color: Color.fromARGB(255, 93, 216, 208),
+                )
               : DropdownButtonFormField<String>(
-                  value: value,
+                  value: items.isNotEmpty
+                      ? value
+                      : null, // Ensure value is null when items are empty
                   isExpanded: true,
                   dropdownColor: const Color.fromARGB(211, 255, 255, 255),
                   decoration: const InputDecoration.collapsed(hintText: ''),
@@ -407,14 +432,13 @@ class _attendanceTabState extends State<attendanceTab> {
                       color: Color.fromARGB(255, 77, 74, 74)),
                   icon: const Icon(Icons.keyboard_arrow_down_rounded,
                       color: Colors.white),
-                      hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
+                  hint: Text(
+                    items.isNotEmpty ? labelText : 'No options available',
                     style: const TextStyle(
                         fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
                   ),
                   items: items,
-                  onChanged: onChanged,
+                  onChanged: items.isNotEmpty ? onChanged : null,
                 ),
         ),
       ),
@@ -497,11 +521,20 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isAbsent = false;
                         student.isOnLeave = false;
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Present');
+
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Present');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Present');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },
@@ -516,11 +549,19 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isPresent = false;
                         student.isOnLeave = false;
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Absent');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Absent');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Absent');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },
@@ -535,11 +576,19 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isPresent = false;
                         student.isAbsent = false;
-                        updateAttendanceStatus(
-                            student.student_id, student.attendance_id, 'Leave');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Leave');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Leave');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },

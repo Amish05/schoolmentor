@@ -38,8 +38,10 @@ class _RolesInSchoolScreenState extends State<RolesInSchoolScreen> {
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
+
       setState(() {
         schoolList = List<Map<String, dynamic>>.from(data['results']);
+
         isLoading = false;
       });
     } else {
@@ -99,6 +101,7 @@ class _RolesInSchoolScreenState extends State<RolesInSchoolScreen> {
                               ServerUser().updateUserId(
                                 id: school['id'].toString(),
                               );
+
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -119,6 +122,9 @@ class _RolesInSchoolScreenState extends State<RolesInSchoolScreen> {
                               Navigator.pop(context);
                               ServerUser().updateUserId(
                                 id: school['id'].toString(),
+                              );
+                              ServerUser().updateUseridfromMember(
+                                idfromMember: school['staff']['id'].toString(),
                               );
                               Navigator.push(
                                 context,

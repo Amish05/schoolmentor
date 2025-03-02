@@ -2,7 +2,7 @@ class StudentAttendanceData {
   String name;
   String sOrO;
   String student_id;
-  String attendance_id;
+  int attendance_id;
   bool isPresent;
   bool isAbsent;
   bool isOnLeave;

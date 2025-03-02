@@ -214,7 +214,7 @@ class _ResultsTabState extends State<ResultsTab> {
                 ),
               );
             }).toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

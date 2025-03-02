@@ -549,7 +549,7 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
                 ),
               );
             }).toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

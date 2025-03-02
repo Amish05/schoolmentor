@@ -695,7 +695,7 @@ class _LessonPlanTabsState extends State<LessonPlanTabs> {
                           )
                         ]
                       : items,
-                  onChanged: onChanged,
+                  onChanged: items.isNotEmpty ? onChanged : null,
                 ),
         ),
       ),

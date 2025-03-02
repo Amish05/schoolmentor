@@ -265,7 +265,7 @@ class _notebookTabState extends State<notebookTab> {
                 ),
               );
             }).toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

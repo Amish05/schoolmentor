@@ -213,7 +213,7 @@ class _DateSheetTabState extends State<DateSheetTab> {
                 ),
               );
             }).toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

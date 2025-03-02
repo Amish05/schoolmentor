@@ -210,7 +210,7 @@ class _SuggestionshomeState extends State<Suggestionshome> {
                       ),
                     ))
                 .toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

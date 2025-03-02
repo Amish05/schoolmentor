@@ -390,7 +390,7 @@ class _NoticeBoardTabsState extends State<NoticeBoardTabs> {
                       ),
                     ))
                 .toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

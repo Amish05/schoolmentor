@@ -513,7 +513,7 @@ class _syllabusPrincipalTabsState extends State<syllabusPrincipalTabs> {
                       ),
                     ))
                 .toList(),
-            onChanged: onChanged,
+            onChanged: items.isNotEmpty ? onChanged : null,
           ),
         ),
       ),

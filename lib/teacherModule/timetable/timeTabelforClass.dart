@@ -298,14 +298,14 @@ class _timeTableforClassState extends State<timeTableforClass> {
                       color: Color.fromARGB(255, 77, 74, 74)),
                   icon: const Icon(Icons.keyboard_arrow_down_rounded,
                       color: Colors.white),
-                      hint: Text(
+                  hint: Text(
                     // Set hint to show when nothing is chosen
                     labelText,
                     style: const TextStyle(
                         fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
                   ),
                   items: items,
-                  onChanged: onChanged,
+                  onChanged: items.isNotEmpty ? onChanged : null,
                 ),
         ),
       ),

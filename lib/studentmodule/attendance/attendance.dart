@@ -22,6 +22,7 @@ class AttendancePage extends StatefulWidget {
 
 class _AttendancePageState extends State<AttendancePage> {
   String StatusAttendance = '';
+  String Markedbyname = 'Unknown';
   void AttendanceStatus() async {
     final response = await http.get(
       Uri.parse(
@@ -36,9 +37,10 @@ class _AttendancePageState extends State<AttendancePage> {
         final data = json.decode(response.body);
         if (data != null && data.isNotEmpty) {
           StatusAttendance = data['status'];
-          
+          Markedbyname = data['created_by'];
         } else {
-          StatusAttendance = '';
+          StatusAttendance = 'Unknown';
+          Markedbyname = 'Unknown';
         }
       });
     } else {}
@@ -98,10 +100,10 @@ class _AttendancePageState extends State<AttendancePage> {
                             const SizedBox(
                               width: 5,
                             ),
-                            const Column(
+                            Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                const Text(
                                   'Marked By',
                                   style: TextStyle(
                                     fontSize: 10.0,
@@ -111,8 +113,8 @@ class _AttendancePageState extends State<AttendancePage> {
                                   ),
                                 ),
                                 Text(
-                                  'Dr. Desirae Dorwart',
-                                  style: TextStyle(
+                                  Markedbyname,
+                                  style: const TextStyle(
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w400,
                                     fontFamily: 'Poppins',

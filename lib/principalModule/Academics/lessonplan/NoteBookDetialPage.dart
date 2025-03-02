@@ -9,81 +9,18 @@ import 'package:school_mentor/principalModule/quiz/question.dart';
 
 class NoteBookDetail extends StatefulWidget {
   final String dlp;
-  final String topic;
-  final lessonPlanId;
+  final Notebooklessonplan;
   final syllabus_id;
+  final SelectedNoteBookName;
   final calss_id;
-
-  NoteBookDetail(
-      {super.key,
-      required this.lessonPlanId,
-      required this.calss_id,
-      required this.syllabus_id,
-      required this.dlp,
-      required this.topic});
-
-  List<Question> questions = [
-    Question(
-      questionText: "What is the color of an orange?",
-      answers: ["Red", "Yellow", "Orange", "Blue"],
-      correctAnswerIndex: 2,
-    ),
-    Question(
-      questionText: "What is the capital of France?",
-      answers: ["London", "Berlin", "Madrid", "Paris"],
-      correctAnswerIndex: 3,
-    ),
-    Question(
-      questionText: "Which planet is known as the Red Planet?",
-      answers: ["Earth", "Mars", "Jupiter", "Saturn"],
-      correctAnswerIndex: 1,
-    ),
-    Question(
-      questionText: "What is the largest mammal in the world?",
-      answers: ["Elephant", "Blue Whale", "Great White Shark", "Giraffe"],
-      correctAnswerIndex: 1,
-    ),
-    Question(
-      questionText: "Who wrote 'To Kill a Mockingbird'?",
-      answers: [
-        "Harper Lee",
-        "Mark Twain",
-        "Ernest Hemingway",
-        "F. Scott Fitzgerald"
-      ],
-      correctAnswerIndex: 0,
-    ),
-    Question(
-      questionText: "What is the square root of 64?",
-      answers: ["6", "7", "8", "9"],
-      correctAnswerIndex: 2,
-    ),
-    Question(
-      questionText: "Which element has the chemical symbol 'O'?",
-      answers: ["Gold", "Oxygen", "Osmium", "Oganesson"],
-      correctAnswerIndex: 1,
-    ),
-    Question(
-      questionText: "In which year did World War II end?",
-      answers: ["1943", "1944", "1945", "1946"],
-      correctAnswerIndex: 2,
-    ),
-    Question(
-      questionText: "Who painted the Mona Lisa?",
-      answers: [
-        "Vincent van Gogh",
-        "Pablo Picasso",
-        "Leonardo da Vinci",
-        "Claude Monet"
-      ],
-      correctAnswerIndex: 2,
-    ),
-    Question(
-      questionText: "Which gas do plants absorb from the atmosphere?",
-      answers: ["Oxygen", "Hydrogen", "Carbon Dioxide", "Nitrogen"],
-      correctAnswerIndex: 2,
-    ),
-  ];
+  NoteBookDetail({
+    super.key,
+    required this.Notebooklessonplan,
+    required this.SelectedNoteBookName,
+    required this.calss_id,
+    required this.syllabus_id,
+    required this.dlp,
+  });
 
   @override
   State<NoteBookDetail> createState() => _NoteBookDetailState();
@@ -205,7 +142,7 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                         height: 8,
                       ),
                       Text(
-                        " ${widget.dlp}",
+                        widget.dlp,
                         style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w400,
@@ -223,9 +160,9 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                       const SizedBox(
                         height: 8,
                       ),
-                      const Text(
-                        ' 40 min',
-                        style: TextStyle(
+                      Text(
+                        widget.Notebooklessonplan['time_duration'].toString(),
+                        style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w400,
                             fontSize: 14,
@@ -243,7 +180,7 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                         height: 8,
                       ),
                       Text(
-                        " ${widget.topic}",
+                        widget.Notebooklessonplan['topic'],
                         style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w400,
@@ -268,20 +205,17 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                 ],
               ),
               _buildListOFDetail(
-                  titel: 'Start Learning Outcomes',
+                  titel: 'Student learning objective',
                   description:
-                      'Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. Semper non a eget facilisi rhoncus etiam mauris. Malesuada.',
+                      widget.Notebooklessonplan['student_learning_objective'],
                   onChanged: () {}),
               _buildListOFDetail(
-                  titel: 'Start Learning Outcomes',
-                  description:
-                      'Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. Semper non a eget facilisi rhoncus etiam mauris. Malesuada.',
+                  titel: 'Student development',
+                  description: widget.Notebooklessonplan['development'],
                   onChanged: () {}),
-              _buildListOFDetail(
-                  titel: 'Start Learning Outcomes',
-                  description:
-                      'Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. Semper non a eget facilisi rhoncus etiam mauris. Malesuada.',
-                  onChanged: () {}),
+              const SizedBox(
+                height: 10,
+              ),
               RoundedButton(
                   textColor: Colors.white,
                   color: const Color.fromRGBO(78, 116, 249, 1),
@@ -291,10 +225,13 @@ class _NoteBookDetailState extends State<NoteBookDetail> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => NoteBookreview(
-                            questions: widget.questions,
-                            skippedQuestions: 2,
+                            Notebooklessonid:
+                                widget.Notebooklessonplan['id'].toString(),
+                            Questiontype:
+                                widget.Notebooklessonplan['question_field'],
                             calss_id: widget.calss_id,
-                            lessonPlanId: widget.lessonPlanId,
+                            noteBookTopic: widget.Notebooklessonplan['topic'],
+                            SelectedNoteBookName: widget.SelectedNoteBookName,
                             syllabus_id: widget.syllabus_id,
                           ),
                         ));

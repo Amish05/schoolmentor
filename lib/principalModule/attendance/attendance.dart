@@ -6,8 +6,9 @@ import 'package:school_mentor/principalModule/attendance/attendanceDetialtab.dar
 import 'package:school_mentor/tutorialButton.dart';
 
 class attendance extends StatefulWidget {
-  
-  attendance({super.key, });
+  attendance({
+    super.key,
+  });
 
   @override
   State<attendance> createState() => _attendanceState();
@@ -40,8 +41,7 @@ class _attendanceState extends State<attendance> {
                 padding: EdgeInsets.all(20),
                 child: TutorialButton(),
               ),
-              attendanceTab(
-              ),
+              attendanceTab(),
             ],
           ),
         ),

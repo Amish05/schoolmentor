@@ -11,7 +11,7 @@ import 'package:school_mentor/teacherModule/attendance/StudentAttendancedata.dar
 import 'package:school_mentor/teacherModule/calender/calender.dart';
 
 class attendanceTab extends StatefulWidget {
-  const attendanceTab({
+  attendanceTab({
     super.key,
   });
 
@@ -31,7 +31,6 @@ class _attendanceTabState extends State<attendanceTab> {
   late String ClassLabel;
   late String SectionLabel;
   late List<Map<String, String>> classes;
-  late List<Map<String, String>> sections;
   late String datefrom;
   var students;
 
@@ -47,10 +46,11 @@ class _attendanceTabState extends State<attendanceTab> {
     ClassLabel = 'Select Class';
     SectionLabel = 'Select Section';
     classes = [];
-    sections = [];
     students = [];
     fetchClasses();
   }
+
+  Map<String, List<Map<String, dynamic>>> classSectionMap = {};
 
   Future<void> fetchClasses() async {
     setState(() {
@@ -58,7 +58,7 @@ class _attendanceTabState extends State<attendanceTab> {
     });
 
     final Uri apiUrl = Uri.parse(
-        '${ServerUser().baseUrl}/api/launchsetup/${ServerUser().userId}/class/');
+        '${ServerUser().baseUrl}/api/launchsetup/${ServerUser().idfrom_Member}/staff/assign/attendance/');
     final response = await http.get(
       apiUrl,
       headers: {
@@ -68,50 +68,38 @@ class _attendanceTabState extends State<attendanceTab> {
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
+
+      Map<String, List<Map<String, dynamic>>> tempClassSectionMap = {};
+
+      for (var item in data['results']) {
+        String className = item['class_name'];
+
+        // Extract section details (only from API)
+        Map<String, dynamic> sectionDetails = {
+          'id': item['section']['id'],
+          'name': item['section']['name'],
+        };
+
+        // Ensure sections are stored correctly, avoiding duplicates
+        if (!tempClassSectionMap.containsKey(className)) {
+          tempClassSectionMap[className] = [sectionDetails];
+        } else {
+          // Check if section already exists before adding
+          bool exists = tempClassSectionMap[className]!
+              .any((s) => s['id'] == sectionDetails['id']);
+          if (!exists) {
+            tempClassSectionMap[className]!.add(sectionDetails);
+          }
+        }
+      }
+
       setState(() {
-        classes = data['results']
-            .map<Map<String, String>>((item) => {
-                  'id': item['id'].toString(),
-                  'name': item['name'].toString(),
-                })
-            .toList();
+        classSectionMap = tempClassSectionMap;
         isLoadingClasses = false;
       });
     } else {
       setState(() {
         isLoadingClasses = false;
-      });
-    }
-  }
-
-  Future<void> fetchSections(String classId) async {
-    setState(() {
-      isLoadingSections = true;
-    });
-
-    final Uri apiUrl = Uri.parse(
-        '${ServerUser().baseUrl}/api/launchsetup/${ServerUser().userId}/class/$classId/');
-    final response = await http.get(
-      apiUrl,
-      headers: {
-        'Authorization': 'Bearer ${ServerUser().userToken}',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      setState(() {
-        sections = data['section']
-            .map<Map<String, String>>((item) => {
-                  'id': item['id'].toString(),
-                  'name': item['name'].toString(),
-                })
-            .toList();
-        isLoadingSections = false;
-      });
-    } else {
-      setState(() {
-        isLoadingSections = false;
       });
     }
   }
@@ -135,16 +123,18 @@ class _attendanceTabState extends State<attendanceTab> {
       setState(() {
         students = (data['results'] as List).map((student) {
           String status = student['attendance_detail']['status'];
+          int attendanceId = student['attendance_detail']['id'] ?? 0;
           return StudentAttendanceData(
             name: '${student['first_name']} ${student['last_name']}',
             sOrO: student['father_name'],
-            attendance_id: student['attendance_detail']['id'].toString(),
+            attendance_id: attendanceId,
             student_id: student['id'].toString(),
             isPresent: status == 'Present',
             isAbsent: status == 'Absent',
             isOnLeave: status == 'Leave',
           );
         }).toList();
+
         isLoadingAttendance = false;
       });
     } else {
@@ -193,6 +183,27 @@ class _attendanceTabState extends State<attendanceTab> {
       body: json.encode({
         'status': status,
       }),
+    );
+
+    if (response.statusCode == 200) {
+      print('Attendance marked for student $studentId with status $status');
+    } else {
+      print('Failed to mark attendance: ${response.statusCode}');
+      print('Response body: ${response.body}');
+    }
+  }
+
+  Future<void> MarkAttendanceStatus(String studentId, String status) async {
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/student/$studentId/attendance/mark/');
+    final response = await http.post(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+        'Content-Type': 'application/json',
+      },
+      body:
+          json.encode({'status': status, "date": datefrom, "plateform": "App"}),
     );
 
     if (response.statusCode == 200) {
@@ -295,14 +306,14 @@ class _attendanceTabState extends State<attendanceTab> {
               _buildDropdownField(
                 labelTitel: 'Select Class',
                 labelText: ClassLabel,
-                value: classes.map((e) => e['id']).contains(selectedClass)
+                value: classSectionMap.keys.contains(selectedClass)
                     ? selectedClass
                     : null,
-                items: classes
-                    .map((classItem) => DropdownMenuItem<String>(
-                          value: classItem['id']!,
+                items: classSectionMap.keys
+                    .map((className) => DropdownMenuItem<String>(
+                          value: className,
                           child: Text(
-                            classItem['name']!,
+                            className,
                             style: const TextStyle(
                                 fontSize: 18,
                                 color: Color.fromARGB(255, 77, 74, 74)),
@@ -312,11 +323,9 @@ class _attendanceTabState extends State<attendanceTab> {
                 onChanged: (value) {
                   setState(() {
                     selectedClass = value!;
-                    ClassLabel = classes.firstWhere(
-                        (classItem) => classItem['id'] == value)['name']!;
+                    ClassLabel = value;
                     selectedSection = '';
                     SectionLabel = 'Select Section';
-                    fetchSections(value);
                   });
                 },
                 isLoading: isLoadingClasses,
@@ -324,25 +333,30 @@ class _attendanceTabState extends State<attendanceTab> {
               _buildDropdownField(
                 labelTitel: 'Select Section',
                 labelText: SectionLabel,
-                value: sections.map((e) => e['id']).contains(selectedSection)
+                value: selectedSection.isNotEmpty &&
+                        classSectionMap[selectedClass]!
+                            .any((e) => e['id'].toString() == selectedSection)
                     ? selectedSection
                     : null,
-                items: sections
-                    .map((sectionItem) => DropdownMenuItem<String>(
-                          value: sectionItem['id']!,
-                          child: Text(
-                            sectionItem['name']!,
-                            style: const TextStyle(
-                                fontSize: 18,
-                                color: Color.fromARGB(255, 77, 74, 74)),
-                          ),
-                        ))
-                    .toList(),
+                items: selectedClass.isNotEmpty &&
+                        classSectionMap.containsKey(selectedClass)
+                    ? classSectionMap[selectedClass]!
+                        .map((sectionItem) => DropdownMenuItem<String>(
+                              value: sectionItem['id'].toString(),
+                              child: Text(
+                                sectionItem['name'],
+                                style: const TextStyle(
+                                    fontSize: 18,
+                                    color: Color.fromARGB(255, 77, 74, 74)),
+                              ),
+                            ))
+                        .toList()
+                    : [],
                 onChanged: (value) {
                   setState(() {
                     selectedSection = value!;
-                    SectionLabel = sections.firstWhere(
-                        (sectionItem) => sectionItem['id'] == value)['name']!;
+                    SectionLabel = classSectionMap[selectedClass]!.firstWhere(
+                        (section) => section['id'].toString() == value)['name'];
                   });
                 },
                 isLoading: isLoadingSections,
@@ -408,14 +422,14 @@ class _attendanceTabState extends State<attendanceTab> {
                       color: Color.fromARGB(255, 77, 74, 74)),
                   icon: const Icon(Icons.keyboard_arrow_down_rounded,
                       color: Colors.white),
-                      hint: Text(
+                  hint: Text(
                     // Set hint to show when nothing is chosen
                     labelText,
                     style: const TextStyle(
                         fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
                   ),
                   items: items,
-                  onChanged: onChanged,
+                  onChanged: items.isNotEmpty ? onChanged : null,
                 ),
         ),
       ),
@@ -498,11 +512,20 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isAbsent = false;
                         student.isOnLeave = false;
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Present');
+
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Present');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Present');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },
@@ -517,11 +540,19 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isPresent = false;
                         student.isOnLeave = false;
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Absent');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Absent');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Absent');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },
@@ -536,11 +567,19 @@ class _attendanceTabState extends State<attendanceTab> {
                       if (value) {
                         student.isPresent = false;
                         student.isAbsent = false;
-                        updateAttendanceStatus(
-                            student.student_id, student.attendance_id, 'Leave');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Leave');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Leave');
+                        }
                       } else {
-                        updateAttendanceStatus(student.student_id,
-                            student.attendance_id, 'Unmark');
+                        if (student.attendance_id == 0) {
+                          MarkAttendanceStatus(student.student_id, 'Unmark');
+                        } else {
+                          updateAttendanceStatus(student.student_id,
+                              student.attendance_id.toString(), 'Unmark');
+                        }
                       }
                     });
                   },
