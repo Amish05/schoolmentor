@@ -1,11 +1,30 @@
 // ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names, file_names, constant_identifier_names, prefer_const_literals_to_create_immutables
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import 'package:http/http.dart' as http;
+import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/principalModule/calender/calender.dart';
 import 'package:school_mentor/roundButton.dart';
 
 enum LeaveType { Casual, Sick, Other }
+
+extension LeaveTypeExtension on LeaveType {
+  String get name {
+    switch (this) {
+      case LeaveType.Casual:
+        return 'Casual';
+      case LeaveType.Sick:
+        return 'Sick';
+      case LeaveType.Other:
+        return 'Other';
+      default:
+        return '';
+    }
+  }
+}
 
 class MyLeaveHometabs extends StatefulWidget {
   const MyLeaveHometabs({super.key});
@@ -17,10 +36,15 @@ class MyLeaveHometabs extends StatefulWidget {
 class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
   late String datefrom;
   late String dateTo;
+  LeaveType? _selectedLeaveType = LeaveType.Sick;
+  List TeacherleaveHistory = [];
+  bool isLoading = true;
+  int total_leaves = 0;
+  int avail_leaves = 0;
+  int remaining_leaves = 0;
   TextEditingController leaveReason = TextEditingController();
   final PageController _pageController = PageController();
 
-  LeaveType? _selectedLeaveType = LeaveType.Sick;
   final List<String> MyLeaves_tab = [
     'Apply',
     'History',
@@ -29,11 +53,123 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    DateFormat('MMMM').format(now);
+    datefrom = '';
+    dateTo = '';
+    GetRemainingLeave();
+  }
 
-    datefrom = DateFormat('dd-MM-yyyy').format(now);
-    dateTo = DateFormat('dd-MM-yyyy').format(now);
+  int calculateDaysBetween(String startDate, String endDate) {
+    DateTime start = DateTime.parse(startDate);
+    DateTime end = DateTime.parse(endDate);
+    return end.difference(start).inDays + 1; // Include last day
+  }
+
+  Future<void> PostLeave() async {
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/leave/');
+    final response = await http.post(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        "start_date": datefrom,
+        "end_date": dateTo,
+        "reason": leaveReason.text,
+        "leave_type": _selectedLeaveType!.name
+      }),
+    );
+
+    if (response.statusCode == 201) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Leave Applyed successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      print('Response body: ${response.body}');
+    }
+  }
+
+  Future<void> GetLeave() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final Uri apiUrl = Uri.parse(
+          '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/leave/');
+      final response = await http.get(
+        apiUrl,
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data.containsKey('results')) {
+          TeacherleaveHistory = data['results'];
+        } else {
+          TeacherleaveHistory = [];
+        }
+      } else {
+        print('Response body: ${response.body}');
+        TeacherleaveHistory = [];
+      }
+    } catch (e) {
+      print("Error fetching leave data: $e");
+      TeacherleaveHistory = [];
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  Future<void> GetRemainingLeave() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final Uri apiUrl = Uri.parse(
+          '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/remaining/leave/');
+      final response = await http.get(
+        apiUrl,
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+
+        setState(() {
+          total_leaves = data['total_leaves'];
+          avail_leaves = data['avail_leaves'];
+          remaining_leaves = data['remaining_leaves'];
+        });
+      } else {
+        print('Response body: ${response.body}');
+        total_leaves = 0;
+        avail_leaves = 0;
+        remaining_leaves = 0;
+      }
+    } catch (e) {
+      print("Error fetching leave data: $e");
+      total_leaves = 0;
+      avail_leaves = 0;
+      remaining_leaves = 0;
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -54,7 +190,12 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
               String syllabusValue = entry.value;
               return GestureDetector(
                 onTap: () {
-                  setState(() => selectedIndex = index);
+                  setState(() {
+                    selectedIndex = index;
+                    if (selectedIndex == 1) {
+                      GetLeave();
+                    }
+                  });
                   _pageController.animateToPage(index,
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeInOut);
@@ -119,38 +260,72 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                             ),
                           ),
                         ),
+                        LeaveBalanceWidget(),
                         const SizedBox(
                           height: 5,
                         ),
                         RoundedButton(
-                            textColor: Colors.white,
-                            color: const Color.fromRGBO(78, 116, 249, 1),
-                            text: 'Submit',
-                            onPressed: () {}),
+                          textColor: Colors.white,
+                          color: remaining_leaves == 0
+                              ? Colors.grey
+                              : const Color.fromRGBO(78, 116, 249, 1),
+                          text: 'Submit',
+                          onPressed: remaining_leaves == 0
+                              ? null
+                              : () {
+                                  if (datefrom.isEmpty ||
+                                      dateTo.isEmpty ||
+                                      leaveReason.text.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            'Please fill in all fields before submitting'),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                  } else {
+                                    PostLeave();
+                                  }
+                                },
+                        ),
+                        const SizedBox(
+                          height: 20,
+                        ),
                       ],
                     ),
                   ),
-                  SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        _buildLeavehistory(
-                            'Noman Afzal',
-                            'Full Day',
-                            'Accepted',
-                            '20 Oct, 2020',
-                            '20 Oct, 2020',
-                            '5',
-                            'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll'),
-                        _buildLeavehistory(
-                            'Noman Afzal',
-                            'Full Day',
-                            'Accepted',
-                            '20 Oct, 2020',
-                            '20 Oct, 2020',
-                            '5',
-                            'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll'),
-                      ],
-                    ),
+                  Column(
+                    children: [
+                      Expanded(
+                        child: isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : TeacherleaveHistory.isEmpty
+                                ? const Center(
+                                    child: Text("No leave records found"))
+                                : ListView.builder(
+                                    itemCount: TeacherleaveHistory.length,
+                                    itemBuilder: (context, index) {
+                                      var leave = TeacherleaveHistory[index];
+                                      return _buildLeavehistory(
+                                          leave['applicant_detail']['name'] ??
+                                              'Unknown',
+                                          leave['leave_type'] ?? 'N/A',
+                                          leave['status'] ?? 'Pending',
+                                          leave['start_date'] ?? 'N/A',
+                                          leave['end_date'] ?? 'N/A',
+                                          calculateDaysBetween(
+                                                  leave['start_date'],
+                                                  leave['end_date'])
+                                              .toString(),
+                                          leave['reason'] ??
+                                              'No reason provided',
+                                          leave['applicant_detail']['image'] ??
+                                              '',
+                                          leave['status']);
+                                    },
+                                  ),
+                      ),
+                    ],
                   ),
                 ]),
           ),
@@ -161,79 +336,51 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
 
   Widget _buildLeaveType() {
     return Container(
-      padding: const EdgeInsets.all(15),
+      margin: const EdgeInsets.only(left: 12, right: 12),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: const Color.fromRGBO(255, 255, 255, 1),
+        color: const Color.fromARGB(255, 245, 245, 245),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Leave Type',
+            "Leave Type",
             style: TextStyle(
-              fontFamily: 'Poppins',
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-              color: Color.fromRGBO(1, 4, 13, 1),
-              height: 2,
-            ),
+                color: Color.fromRGBO(143, 143, 143, 1),
+                fontSize: 10,
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w400),
           ),
-          const SizedBox(
-            height: 8,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildLeaveTypeButton(LeaveType.Casual),
-              _buildLeaveTypeButton(LeaveType.Sick),
-              _buildLeaveTypeButton(LeaveType.Other),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLeaveTypeButton(LeaveType leaveType) {
-    final isSelected = _selectedLeaveType == leaveType;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedLeaveType = leaveType;
-        });
-      },
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            margin: const EdgeInsets.only(right: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: isSelected
-                  ? const Color.fromRGBO(236, 176, 205, 1)
-                  : const Color.fromRGBO(244, 245, 246, 1),
-              border: Border.all(
-                color: isSelected
-                    ? const Color.fromRGBO(236, 176, 205, 1)
-                    : const Color.fromRGBO(244, 245, 246, 1),
-              ),
-            ),
-            child: Icon(
-              Icons.check,
-              size: 16,
-              color: isSelected
-                  ? const Color.fromRGBO(255, 255, 255, 1)
-                  : const Color.fromRGBO(244, 245, 246, 1),
-            ),
-          ),
-          Text(
-            leaveType.toString().split('.').last,
-            style: const TextStyle(
-              color: Color.fromRGBO(1, 4, 13, 1),
-              fontWeight: FontWeight.bold,
+          DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _selectedLeaveType?.name,
+              items: LeaveType.values
+                  .map<DropdownMenuItem<String>>((LeaveType type) {
+                return DropdownMenuItem<String>(
+                  value: type.name,
+                  child: Text(
+                    type.name,
+                    style: const TextStyle(
+                        color: Color.fromRGBO(29, 29, 29, 1),
+                        fontSize: 14,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w400),
+                  ),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedLeaveType = LeaveType.values
+                      .firstWhere((type) => type.name == newValue);
+                });
+              },
+              icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                  color: Colors.black),
+              isExpanded: true,
             ),
           ),
         ],
@@ -241,8 +388,16 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
     );
   }
 
-  Widget _buildLeavehistory(String name, String duration, String Status,
-      String dateFrom, String dateTo, String leaveDays, String Reason) {
+  Widget _buildLeavehistory(
+      String name,
+      String leave_type,
+      String Status,
+      String datestart,
+      String dateTo,
+      String leaveDays,
+      String Reason,
+      String image,
+      String status) {
     return Container(
       padding: const EdgeInsets.only(top: 15, left: 10, right: 10, bottom: 15),
       margin: const EdgeInsets.all(10),
@@ -257,14 +412,17 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      image: const DecorationImage(
-                        image: AssetImage('images/girllaptop.png'),
-                        fit: BoxFit.contain,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        image: DecorationImage(
+                          image: NetworkImage(image),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
@@ -282,7 +440,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                         ),
                       ),
                       Text(
-                        duration,
+                        leave_type,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w400,
@@ -296,7 +454,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                 ],
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: null,
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.all<Color>(
                     const Color.fromARGB(255, 239, 251, 250),
@@ -365,7 +523,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                           width: 5,
                         ),
                         Text(
-                          datefrom,
+                          datestart,
                           style: const TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
                             fontFamily: 'Poppins',
@@ -378,9 +536,9 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                     const SizedBox(
                       height: 10,
                     ),
-                    const Text(
-                      'Remarks: Access',
-                      style: TextStyle(
+                    Text(
+                      'Remarks: $status',
+                      style: const TextStyle(
                         color: Color.fromARGB(255, 255, 255, 255),
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w400,
@@ -558,11 +716,11 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                                   child: YearlyCalendar(
                                     onDateSelected: (day, month, year) {
                                       setState(() {
-                                        datefrom = '$day-$month-$year';
+                                        datefrom = '$year-$month-$day';
                                       });
                                       Navigator.of(context).pop();
                                     },
-                                    events: [], // Pass your list of events here
+                                    events: [],
                                   ),
                                 ),
                               );
@@ -626,11 +784,11 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                                   child: YearlyCalendar(
                                     onDateSelected: (day, month, year) {
                                       setState(() {
-                                        dateTo = '$day-$month-$year';
+                                        dateTo = '$year-$month-$day';
                                       });
                                       Navigator.of(context).pop();
                                     },
-                                    events: [], // Pass your list of events here
+                                    events: [],
                                   ),
                                 ),
                               );
@@ -647,6 +805,80 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget LeaveBalanceWidget() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, right: 12.0, top: 5, bottom: 5),
+      child: Column(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: const Color.fromARGB(255, 245, 245, 245),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey),
+            ),
+            child: Column(
+              children: [
+                _buildLeaveRow("Total Leaves", total_leaves.toString()),
+                _buildLeaveRow("Remaining", remaining_leaves.toString()),
+                _buildLeaveRow("Avail", avail_leaves.toString()),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (remaining_leaves == 0)
+            const Row(
+              children: [
+                Icon(Icons.error_outline, color: Colors.red),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "You cannot Submit a leave request because your remaining leave balance has been depleted.",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLeaveRow(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey[300]!),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:school_mentor/ServerUser.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:school_mentor/teacherModule/StudentLeave/LeaveDetial.dart';
-import 'package:school_mentor/teacherModule/StudentLeave/leaveList.dart';
 
 class StudentleaveHometabs extends StatefulWidget {
   const StudentleaveHometabs({super.key});
@@ -11,43 +12,66 @@ class StudentleaveHometabs extends StatefulWidget {
 }
 
 class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
-  late String dateFrom;
-  late String dateTo;
+  bool isLoading = true;
+  List<Map<String, dynamic>> leaveHistoryList = [];
 
-  List<LeaveHistory> leaveHistoryList = [
-    LeaveHistory(
-      name: 'Noman Afzal',
-      grade: 'VI',
-      status: 'Rejected',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
-    ),
-    LeaveHistory(
-      name: 'Noman Afzal',
-      grade: 'VI',
-      status: 'Accepted',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
-    ),
-    LeaveHistory(
-      name: 'Noman Afzal',
-      grade: 'VI',
-      status: 'Accepted',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
-    ),
-    LeaveHistory(
-      name: 'Noman Afzal',
-      grade: 'VI',
-      status: 'Pending',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    getStudentLeave();
+  }
+
+  Future<void> getStudentLeave() async {
+    if (!mounted) return;
+    setState(() => isLoading = true);
+
+    try {
+      final Uri apiUrl = Uri.parse(
+          '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/student/staff/leave/');
+
+      final response = await http.get(
+        apiUrl,
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        try {
+          final Map<String, dynamic> data = json.decode(response.body);
+          if (data.containsKey('results') && data['results'] is List) {
+            setState(() {
+              leaveHistoryList =
+                  List<Map<String, dynamic>>.from(data['results']);
+            });
+          } else {
+            setState(() => leaveHistoryList = []);
+          }
+        } catch (e) {
+          print('Error parsing JSON: $e');
+          setState(() => leaveHistoryList = []);
+        }
+      } else {
+        print('Failed to fetch leave history. Status: ${response.statusCode}');
+        print('Response body: ${response.body}');
+        setState(() => leaveHistoryList = []);
+      }
+    } catch (e) {
+      print("Error fetching leave data: $e");
+      setState(() => leaveHistoryList = []);
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
 
   Color getBackgroundColor(String status) {
     switch (status.toLowerCase()) {
-      case 'accepted':
+      case 'Approved':
         return const Color.fromARGB(255, 239, 251, 250);
-      case 'pending':
+      case 'Pending':
         return const Color.fromARGB(255, 249, 249, 219);
-      case 'rejected':
+      case 'Rejected':
         return const Color.fromARGB(255, 250, 227, 227);
       default:
         return const Color.fromARGB(255, 249, 249, 219);
@@ -56,11 +80,11 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
 
   Color getTextColor(String status) {
     switch (status.toLowerCase()) {
-      case 'accepted':
+      case 'Approved':
         return const Color.fromARGB(255, 93, 216, 208);
-      case 'pending':
+      case 'Pending':
         return const Color.fromARGB(255, 205, 207, 75);
-      case 'rejected':
+      case 'Rejected':
         return const Color.fromARGB(255, 255, 89, 89);
       default:
         return const Color.fromARGB(255, 205, 207, 75);
@@ -68,27 +92,24 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
   }
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // double screenWidth = MediaQuery.of(context).size.width;
-    // double screenHeight = MediaQuery.of(context).size.height;
-
-    return SingleChildScrollView(
-      child: Column(
-        children:
-            leaveHistoryList.map((leave) => _buildLeaveHistory(leave)).toList(),
-      ),
-    );
+    return isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : SingleChildScrollView(
+            child: Column(
+              children: leaveHistoryList.isEmpty
+                  ? [const Center(child: Text("No leave history found"))]
+                  : leaveHistoryList
+                      .map((leave) => _buildLeaveItem(leave))
+                      .toList(),
+            ),
+          );
   }
 
-  Widget _buildLeaveHistory(LeaveHistory leave) {
+  Widget _buildLeaveItem(Map<String, dynamic> leave) {
     return Container(
-      padding: const EdgeInsets.only(top: 15, left: 10, right: 10, bottom: 15),
-      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(15),
+      margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: const Color.fromRGBO(147, 147, 147, 0.04),
@@ -101,38 +122,41 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      image: const DecorationImage(
-                        image: AssetImage('images/girllaptop.png'),
-                        fit: BoxFit.contain,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        image: DecorationImage(
+                          image: NetworkImage(
+                              leave['applicant_detail']['image'] ?? ""),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        leave.name,
+                        leave['applicant_detail']['name'] ?? "Unknown",
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
                           color: Colors.black87,
-                          height: 2,
                         ),
                       ),
                       Text(
-                        'Grade: ${leave.grade}',
+                        leave['applicant_detail']['member_of'] ?? "Unknown",
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w400,
                           fontSize: 12,
                           color: Colors.black87,
-                          height: 2,
                         ),
                       ),
                     ],
@@ -140,16 +164,16 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
                 ],
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: null,
                 style: ButtonStyle(
-                  backgroundColor: WidgetStateProperty.all<Color>(
-                    getBackgroundColor(leave.status),
+                  backgroundColor: WidgetStateProperty.all(
+                    getBackgroundColor(leave['status'] ?? ""),
                   ),
                 ),
                 child: Text(
-                  leave.status,
+                  leave['status'] ?? "",
                   style: TextStyle(
-                    color: getTextColor(leave.status),
+                    color: getTextColor(leave['status'] ?? ""),
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w400,
                     fontSize: 14,
@@ -158,48 +182,49 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Reason',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 1, 1, 1),
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                  ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Reason',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
                 ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => Leavedetial(),
-                        ));
-                  },
-                  child: const Row(
-                    children: [
-                      Text(
-                        "View more Details",
-                        style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w500,
-                            fontSize: 12,
-                            color: Color.fromRGBO(78, 116, 249, 1)),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => Leavedetial(
+                              leave: leave,
+                            )),
+                  );
+                },
+                child: const Row(
+                  children: [
+                    Text(
+                      "View more Details",
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
                         color: Color.fromRGBO(78, 116, 249, 1),
-                        size: 14,
                       ),
-                    ],
-                  ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Color.fromRGBO(78, 116, 249, 1),
+                      size: 14,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           Container(
             padding: const EdgeInsets.all(15),
@@ -208,7 +233,7 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
               color: const Color.fromRGBO(244, 245, 246, 1),
             ),
             child: Text(
-              leave.reason,
+              leave['reason'] ?? "No reason provided",
               style: const TextStyle(
                 color: Color.fromRGBO(111, 111, 121, 1),
                 fontFamily: 'Poppins',

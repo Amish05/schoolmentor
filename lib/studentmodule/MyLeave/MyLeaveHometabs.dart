@@ -1,7 +1,11 @@
 // ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names, file_names, constant_identifier_names, prefer_const_literals_to_create_immutables
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import 'package:http/http.dart' as http;
+import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/studentmodule/calender/calender.dart';
 import 'package:school_mentor/roundButton.dart';
 
@@ -17,8 +21,9 @@ class MyLeaveHometabs extends StatefulWidget {
 class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
   late String datefrom;
   late String dateTo;
+  bool isLoading = true;
   TextEditingController leaveReason = TextEditingController();
-
+  List StudentleaveHistory = [];
   LeaveType? _selectedLeaveType = LeaveType.Sick;
   final List<String> MyLeaves_tab = [
     'Apply',
@@ -28,11 +33,78 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    DateFormat('MMMM').format(now);
+    datefrom = '';
+    dateTo = '';
+  }
+int calculateDaysBetween(String startDate, String endDate) {
+    DateTime start = DateTime.parse(startDate);
+    DateTime end = DateTime.parse(endDate);
+    return end.difference(start).inDays + 1; // Include last day
+  }
+  Future<void> PostLeave() async {
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/leave/');
+    final response = await http.post(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        "start_date": datefrom,
+        "end_date": dateTo,
+        "reason": leaveReason.text,
+        "leave_type": _selectedLeaveType!.name
+      }),
+    );
 
-    datefrom = DateFormat('dd-MM-yyyy').format(now);
-    dateTo = DateFormat('dd-MM-yyyy').format(now);
+    if (response.statusCode == 201) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Leave Applyed successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      print('Response body: ${response.body}');
+    }
+  }
+
+  Future<void> GetLeave() async {
+    setState(() {
+      isLoading = true; 
+    });
+
+    try {
+      final Uri apiUrl = Uri.parse(
+          '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/leave/');
+      final response = await http.get(
+        apiUrl,
+        headers: {
+          'Authorization': 'Bearer ${ServerUser().userToken}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data.containsKey('results')) {
+          StudentleaveHistory = data['results'];
+        } else {
+          StudentleaveHistory = [];
+        }
+      } else {
+        print('Response body: ${response.body}');
+        StudentleaveHistory = [];
+      }
+    } catch (e) {
+      print("Error fetching leave data: $e");
+      StudentleaveHistory = [];
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -52,7 +124,14 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
               int index = entry.key;
               String syllabusValue = entry.value;
               return GestureDetector(
-                onTap: () => setState(() => selectedIndex = index),
+                onTap: () {
+                  setState(() {
+                    selectedIndex = index;
+                    if (selectedIndex == 1) {
+                      GetLeave();
+                    }
+                  });
+                },
                 child: Column(
                   children: [
                     Text(
@@ -111,31 +190,58 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                         textColor: Colors.white,
                         color: const Color.fromRGBO(78, 116, 249, 1),
                         text: 'Submit',
-                        onPressed: () {}),
+                        onPressed: () {
+                          if (datefrom.isEmpty ||
+                              dateTo.isEmpty ||
+                              leaveReason.text.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Please fill in all fields before submitting'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            PostLeave();
+                          }
+                        }),
                   ],
                 ),
               ),
-              SingleChildScrollView(
-                child: Column(
-                  children: [
-                    _buildLeavehistory(
-                        'Noman Afzal',
-                        'Full Day',
-                        'Accepted',
-                        '20 Oct, 2020',
-                        '20 Oct, 2020',
-                        '5',
-                        'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll'),
-                    _buildLeavehistory(
-                        'Noman Afzal',
-                        'Full Day',
-                        'Accepted',
-                        '20 Oct, 2020',
-                        '20 Oct, 2020',
-                        '5',
-                        'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll'),
-                  ],
-                ),
+              Column(
+                children: [
+                  Expanded(
+                    child: isLoading
+                        ? const Center(
+                            child: CircularProgressIndicator()) 
+                        : StudentleaveHistory.isEmpty
+                            ? const Center(
+                                child: Text("No leave records found"))
+                            : ListView.builder(
+                                itemCount: StudentleaveHistory.length,
+                                itemBuilder: (context, index) {
+                                  var leave = StudentleaveHistory[index];
+                                  return _buildLeavehistory(
+                                     leave['applicant_detail']['name'] ??
+                                              'Unknown',
+                                          leave['leave_type'] ?? 'N/A',
+                                          leave['status'] ?? 'Pending',
+                                          leave['start_date'] ?? 'N/A',
+                                          leave['end_date'] ?? 'N/A',
+                                          calculateDaysBetween(
+                                                  leave['start_date'],
+                                                  leave['end_date'])
+                                              .toString(),
+                                          leave['reason'] ??
+                                              'No reason provided',
+                                          leave['applicant_detail']['image'] ??
+                                              '',
+                                          leave['status']
+                                  );
+                                },
+                              ),
+                  ),
+                ],
               ),
             ]),
           ),
@@ -226,8 +332,16 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
     );
   }
 
-  Widget _buildLeavehistory(String name, String duration, String Status,
-      String dateFrom, String dateTo, String leaveDays, String Reason) {
+  Widget _buildLeavehistory(
+      String name,
+      String leave_type,
+      String Status,
+      String dateFrom,
+      String dateTo,
+      String leaveDays,
+      String Reason,
+      String image,
+      String status) {
     return Container(
       padding: const EdgeInsets.only(top: 15, left: 10, right: 10, bottom: 15),
       margin: const EdgeInsets.all(10),
@@ -242,14 +356,17 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      image: const DecorationImage(
-                        image: AssetImage('images/girllaptop.png'),
-                        fit: BoxFit.contain,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        image: DecorationImage(
+                          image: NetworkImage(image),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
@@ -267,7 +384,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                         ),
                       ),
                       Text(
-                        duration,
+                        leave_type,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w400,
@@ -281,7 +398,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                 ],
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: null,
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.all<Color>(
                     const Color.fromARGB(255, 239, 251, 250),
@@ -363,9 +480,9 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                     const SizedBox(
                       height: 10,
                     ),
-                    const Text(
-                      'Remarks: Access',
-                      style: TextStyle(
+                    Text(
+                      'Remarks: $status',
+                      style: const TextStyle(
                         color: Color.fromARGB(255, 255, 255, 255),
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w400,
@@ -543,7 +660,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                                   child: YearlyCalendar(
                                     onDateSelected: (day, month, year) {
                                       setState(() {
-                                        datefrom = '$day-$month-$year';
+                                        datefrom = '$year-$month-$day';
                                       });
                                       Navigator.of(context).pop();
                                     },
@@ -611,7 +728,7 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
                                   child: YearlyCalendar(
                                     onDateSelected: (day, month, year) {
                                       setState(() {
-                                        dateTo = '$day-$month-$year';
+                                        dateTo = '$year-$month-$day';
                                       });
                                       Navigator.of(context).pop();
                                     },

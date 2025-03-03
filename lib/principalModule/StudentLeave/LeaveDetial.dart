@@ -1,15 +1,53 @@
 // ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names, file_names, constant_identifier_names, prefer_const_literals_to_create_immutables
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
+import 'package:http/http.dart' as http;
+import 'package:school_mentor/ServerUser.dart';
+
 class Leavedetial extends StatefulWidget {
-  const Leavedetial({super.key});
+  final leave;
+  const Leavedetial({super.key, required this.leave});
 
   @override
   State<Leavedetial> createState() => _LeavedetialState();
 }
 
 class _LeavedetialState extends State<Leavedetial> {
+  int calculateDaysBetween(String startDate, String endDate) {
+    DateTime start = DateTime.parse(startDate);
+    DateTime end = DateTime.parse(endDate);
+    return end.difference(start).inDays + 1;
+  }
+
+  Future<void> PostLeave(String status, String id) async {
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/leave/approval/$id/');
+    final response = await http.post(
+      apiUrl,
+      headers: {
+        'Authorization': 'Bearer ${ServerUser().userToken}',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        "status": status,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Leave Applyed successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      print('Response body: ${response.body}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -17,7 +55,7 @@ class _LeavedetialState extends State<Leavedetial> {
         appBar: AppBar(
           centerTitle: true,
           title: const Text(
-            'Detial',
+            'Detail',
             style: TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w700,
@@ -48,31 +86,37 @@ class _LeavedetialState extends State<Leavedetial> {
                   children: [
                     Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'images/girllaptop.png',
-                            width: 60,
-                            height: 60,
-                            fit: BoxFit.cover,
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              image: DecorationImage(
+                                image: NetworkImage(
+                                    widget.leave['applicant_detail']['image']),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Emerson Baptista',
-                              style: TextStyle(
+                              widget.leave['applicant_detail']['name'],
+                              style: const TextStyle(
                                   fontFamily: 'Poppins',
                                   fontWeight: FontWeight.w500,
                                   fontSize: 16,
                                   color: Color.fromRGBO(1, 4, 13, 1)),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'From 2024-02-20 To 2024-03-20',
-                              style: TextStyle(
+                              'From ${widget.leave['start_date']} To ${widget.leave['end_date']}',
+                              style: const TextStyle(
                                   fontFamily: 'Poppins',
                                   fontWeight: FontWeight.w400,
                                   fontSize: 12,
@@ -92,10 +136,10 @@ class _LeavedetialState extends State<Leavedetial> {
                           decoration: BoxDecoration(
                               color: const Color.fromRGBO(247, 248, 249, 1),
                               borderRadius: BorderRadius.circular(16)),
-                          child: const Column(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              const Text(
                                 'Reason',
                                 style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -103,36 +147,10 @@ class _LeavedetialState extends State<Leavedetial> {
                                     fontSize: 10,
                                     color: Color.fromRGBO(143, 143, 143, 1)),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                ' ',
-                                style: TextStyle(fontSize: 14),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          margin: const EdgeInsets.only(top: 8, bottom: 8),
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                              color: const Color.fromRGBO(247, 248, 249, 1),
-                              borderRadius: BorderRadius.circular(16)),
-                          child: const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Details',
-                                style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 10,
-                                    color: Color.fromRGBO(143, 143, 143, 1)),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                '',
-                                style: TextStyle(fontSize: 14),
+                                widget.leave['reason'],
+                                style: const TextStyle(fontSize: 14),
                               ),
                             ],
                           ),
@@ -157,10 +175,10 @@ class _LeavedetialState extends State<Leavedetial> {
                     ),
                   ],
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    const Text(
                       'Total Days',
                       style: TextStyle(
                           fontFamily: 'Poppins',
@@ -169,8 +187,10 @@ class _LeavedetialState extends State<Leavedetial> {
                           color: Color.fromRGBO(0, 0, 0, 1)),
                     ),
                     Text(
-                      '02',
-                      style: TextStyle(
+                      calculateDaysBetween(widget.leave['start_date'],
+                              widget.leave['end_date'])
+                          .toString(),
+                      style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w400,
                           fontSize: 14,
@@ -184,7 +204,9 @@ class _LeavedetialState extends State<Leavedetial> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   OutlinedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      PostLeave("Rejected", widget.leave['id'].toString());
+                    },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
@@ -202,7 +224,9 @@ class _LeavedetialState extends State<Leavedetial> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      PostLeave("Approved", widget.leave['id'].toString());
+                    },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
