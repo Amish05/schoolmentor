@@ -23,10 +23,11 @@ class AttendancePage extends StatefulWidget {
 class _AttendancePageState extends State<AttendancePage> {
   String StatusAttendance = '';
   String Markedbyname = 'Unknown';
+  String profilepic = '';
   void AttendanceStatus() async {
     final response = await http.get(
       Uri.parse(
-          '${ServerUser().baseUrl}/api/academic/${widget.studentData.User_id}/student/1/attendance/today/status/'),
+          '${ServerUser().baseUrl}/api/academic/${widget.studentData.User_id}/student/${widget.studentData.User_id}/attendance/today/status/'),
       headers: {
         'Authorization': 'Bearer ${ServerUser().userToken}',
       },
@@ -38,9 +39,11 @@ class _AttendancePageState extends State<AttendancePage> {
         if (data != null && data.isNotEmpty) {
           StatusAttendance = data['status'];
           Markedbyname = data['created_by'];
+          profilepic = data['profile'];
         } else {
           StatusAttendance = 'Unknown';
           Markedbyname = 'Unknown';
+          profilepic = '';
         }
       });
     } else {}
@@ -92,8 +95,8 @@ class _AttendancePageState extends State<AttendancePage> {
                         padding: const EdgeInsets.only(left: 8.0, top: 8),
                         child: Row(
                           children: [
-                            Image.asset(
-                              'images/timtabelimage.png',
+                            Image.network(
+                              profilepic,
                               width: 36.0,
                               height: 36.0,
                             ),

@@ -36,11 +36,13 @@ class _MyLeaveHometabsState extends State<MyLeaveHometabs> {
     datefrom = '';
     dateTo = '';
   }
-int calculateDaysBetween(String startDate, String endDate) {
+
+  int calculateDaysBetween(String startDate, String endDate) {
     DateTime start = DateTime.parse(startDate);
     DateTime end = DateTime.parse(endDate);
     return end.difference(start).inDays + 1; // Include last day
   }
+
   Future<void> PostLeave() async {
     final Uri apiUrl = Uri.parse(
         '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/my/leave/');
@@ -72,7 +74,7 @@ int calculateDaysBetween(String startDate, String endDate) {
 
   Future<void> GetLeave() async {
     setState(() {
-      isLoading = true; 
+      isLoading = true;
     });
 
     try {
@@ -212,8 +214,7 @@ int calculateDaysBetween(String startDate, String endDate) {
                 children: [
                   Expanded(
                     child: isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator()) 
+                        ? const Center(child: CircularProgressIndicator())
                         : StudentleaveHistory.isEmpty
                             ? const Center(
                                 child: Text("No leave records found"))
@@ -222,22 +223,18 @@ int calculateDaysBetween(String startDate, String endDate) {
                                 itemBuilder: (context, index) {
                                   var leave = StudentleaveHistory[index];
                                   return _buildLeavehistory(
-                                     leave['applicant_detail']['name'] ??
-                                              'Unknown',
-                                          leave['leave_type'] ?? 'N/A',
-                                          leave['status'] ?? 'Pending',
-                                          leave['start_date'] ?? 'N/A',
-                                          leave['end_date'] ?? 'N/A',
-                                          calculateDaysBetween(
-                                                  leave['start_date'],
-                                                  leave['end_date'])
-                                              .toString(),
-                                          leave['reason'] ??
-                                              'No reason provided',
-                                          leave['applicant_detail']['image'] ??
-                                              '',
-                                          leave['status']
-                                  );
+                                      leave['applicant_detail']['name'] ??
+                                          'Unknown',
+                                      leave['leave_type'] ?? 'N/A',
+                                      leave['status'] ?? 'Pending',
+                                      leave['start_date'] ?? 'N/A',
+                                      leave['end_date'] ?? 'N/A',
+                                      calculateDaysBetween(leave['start_date'],
+                                              leave['end_date'])
+                                          .toString(),
+                                      leave['reason'] ?? 'No reason provided',
+                                      leave['applicant_detail']['image'] ?? '',
+                                      leave['status']);
                                 },
                               ),
                   ),
@@ -336,7 +333,7 @@ int calculateDaysBetween(String startDate, String endDate) {
       String name,
       String leave_type,
       String Status,
-      String dateFrom,
+      String dateStart,
       String dateTo,
       String leaveDays,
       String Reason,
@@ -467,7 +464,7 @@ int calculateDaysBetween(String startDate, String endDate) {
                           width: 5,
                         ),
                         Text(
-                          datefrom,
+                          dateStart,
                           style: const TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
                             fontFamily: 'Poppins',
