@@ -58,7 +58,7 @@ class _TutorialButtonState extends State<TutorialButton> {
                     ),
                   ),
                   Text(
-                    "Lorem ipsum dolor sit",
+                    "Welcome to school mentor",
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Poppins',

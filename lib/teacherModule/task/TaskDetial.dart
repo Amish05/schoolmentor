@@ -14,10 +14,10 @@ class _TaskDetailState extends State<TaskDetail> {
   final List<TaskDetialData> Tasks = [
     TaskDetialData(
         Detail:
-            'Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. Semper non a eget facilisi rhoncus etiam mauris. Malesuada. Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. ',
+            'Discuss current progress, address challenges, and align on next steps for the final year project.',
         Comments: 'No Comments',
         Remarks:
-            'Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. Semper non a eget facilisi rhoncus etiam mauris. Malesuada. Lorem ipsum dolor sit amet consectetur. Fames massa vivamus morbi arcu. '),
+            'Discuss current progress, address challenges, and align on next steps for the final year project.'),
   ];
   @override
   Widget build(BuildContext context) {

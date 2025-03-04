@@ -174,7 +174,13 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-      print('Attendance marked for student $SectionId with status $status');
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Holiday Applyed successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+     
     } else {
       print('Failed to mark attendance: ${response.statusCode}');
       print('Response body: ${response.body}');
@@ -197,7 +203,12 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-      print('Attendance marked for student $studentId with status $status');
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Attendance Update successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
     } else {
       print('Failed to mark attendance: ${response.statusCode}');
       print('Response body: ${response.body}');
@@ -218,7 +229,12 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-      print('Attendance marked for student $studentId with status $status');
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Attendance Mark successfully'),
+          duration: Duration(seconds: 2),
+        ),
+      );
     } else {
       print('Failed to mark attendance: ${response.statusCode}');
       print('Response body: ${response.body}');

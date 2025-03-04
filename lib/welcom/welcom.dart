@@ -109,7 +109,7 @@ class welcom_Onbarding extends StatelessWidget {
             SizedBox(
               width: width / 1.3,
               child: const Text(
-                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt dolore magna aliqua",
+                "Discuss current progress, address challenges, and align on next steps for the final year project.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Poppins',

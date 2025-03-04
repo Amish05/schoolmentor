@@ -49,7 +49,7 @@ class _QuizHomeState extends State<QuizHome> {
                 height: 6,
               ),
               const Text(
-                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.",
+                "Discuss current progress, address challenges, and align on next steps for the final year project.",
                 style: TextStyle(
                   color: Colors.black,
                   fontFamily: 'Poppins',

@@ -8,11 +8,7 @@ import 'package:school_mentor/ServerUser.dart';
 class ScheduleWidget extends StatefulWidget {
   final String? sectionId;
 
-
-  const ScheduleWidget(
-      {Key? key,
-      required this.sectionId})
-      : super(key: key);
+  const ScheduleWidget({Key? key, required this.sectionId}) : super(key: key);
 
   @override
   _ScheduleWidgetState createState() => _ScheduleWidgetState();
@@ -78,7 +74,6 @@ class _ScheduleWidgetState extends State<ScheduleWidget> {
         var responseData = json.decode(response.body);
         List<Map<String, dynamic>> dayData =
             List<Map<String, dynamic>>.from(responseData['results']);
-
         setState(() {
           timetableData = dayData;
           isLoading = false;
@@ -278,7 +273,7 @@ class _ScheduleWidgetState extends State<ScheduleWidget> {
     return Padding(
       padding: const EdgeInsets.only(top: 5, bottom: 5),
       child: Card(
-        color: const Color.fromARGB(255, 255, 255, 255),
+        color: Colors.white,
         elevation: 4.0,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,66 +294,76 @@ class _ScheduleWidgetState extends State<ScheduleWidget> {
                 ),
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                const SizedBox(height: 10),
-                Text(
-                  staffName,
-                  style: const TextStyle(
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity, // Ensure it takes full width
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          staffName,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '$durationMinutes Minutes  ',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                            color: Colors.black87,
+                            height: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    ClassName,
+                    style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16.0,
-                      fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  ClassName,
-                  style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16.0,
-                      fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  syllabusName,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 12.0),
-                ),
-                const SizedBox(height: 10),
-              ],
-            ),
-            const Spacer(),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const SizedBox(height: 10),
-                Text(
-                  '$durationMinutes Minutes ',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                    color: Colors.black87,
-                    height: 2,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 40),
-                Text(
-                  '$startTime - $endTime ',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                    color: Colors.black87,
-                    height: 2,
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          syllabusName,
+                          style: const TextStyle(
+                              fontFamily: 'Poppins', fontSize: 12.0),
+                        ),
+                        Text(
+                          '$startTime - $endTime  ',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                            color: Colors.black87,
+                            height: 2,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                )
-              ],
+                  const SizedBox(height: 10),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
-  }
-}
+  }}

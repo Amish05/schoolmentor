@@ -29,21 +29,24 @@ class _MeetingHometabsState extends State<MeetingHometabs> {
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
     MeetingData(
       name: 'Noman Afzal',
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
     MeetingData(
       name: 'Noman Afzal',
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
   ];
   final List<MeetingData> Incompletemeetings = [
@@ -52,21 +55,24 @@ class _MeetingHometabsState extends State<MeetingHometabs> {
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
     MeetingData(
       name: 'Noman Afzal',
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
     MeetingData(
       name: 'Noman Afzal',
       dateOfMeeting: '2024-04-25',
       startTimeOfMeeting: '08:00',
       endTimeOfMeeting: '08:30',
-      reason: 'Lorem ipsum dolor sit Lorem ipsum dolor sit Lorem ipsum doll',
+      reason:
+          'Discuss current progress, address challenges, and align on next steps for the final year project.',
     ),
   ];
 

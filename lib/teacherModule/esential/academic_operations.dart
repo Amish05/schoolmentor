@@ -445,7 +445,7 @@ class _academic_operationsState extends State<academic_operations> {
                     const Padding(
                       padding: EdgeInsets.all(8.0),
                       child: Text(
-                        'Lorem ipsum dolor sit',
+                        'Welcom To School Mentor',
                         style: TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w400,

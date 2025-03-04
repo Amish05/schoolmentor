@@ -38,9 +38,9 @@ class _LeavedetialState extends State<Leavedetial> {
 
     if (response.statusCode == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Leave Applyed successfully'),
-          duration: Duration(seconds: 2),
+         SnackBar(
+          content: Text('Leave $status successfully'),
+          duration: const Duration(seconds: 2),
         ),
       );
     } else {

@@ -251,9 +251,11 @@ class _LoginPageState extends State<LoginPage> {
                         TextFormField(
                           cursorColor: const Color.fromARGB(255, 117, 129, 143),
                           controller: phoneNoController,
+                          maxLength: 12,
                           decoration: const InputDecoration(
+                            
                             labelText: 'Phone No',
-                            hintText: '03XXXXXXXXX',
+                            hintText: '923XXXXXXXXX',
                             hintStyle: TextStyle(
                               color: Color.fromARGB(255, 117, 129, 143),
                             ),
