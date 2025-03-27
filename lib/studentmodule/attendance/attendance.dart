@@ -27,7 +27,7 @@ class _AttendancePageState extends State<AttendancePage> {
   void AttendanceStatus() async {
     final response = await http.get(
       Uri.parse(
-          '${ServerUser().baseUrl}/api/academic/${widget.studentData.User_id}/student/${widget.studentData.User_id}/attendance/today/status/'),
+          '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/student/${ServerUser().idfrom_Member}/attendance/today/status/'),
       headers: {
         'Authorization': 'Bearer ${ServerUser().userToken}',
       },
@@ -55,6 +55,7 @@ class _AttendancePageState extends State<AttendancePage> {
     AttendanceStatus();
   }
 
+  @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
 

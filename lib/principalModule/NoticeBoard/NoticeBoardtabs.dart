@@ -1,6 +1,7 @@
 // ignore_for_file: camel_case_types, library_private_types_in_public_api, use_key_in_widget_constructors, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/principalModule/NoticeBoard/AnnouncementBottomSheet.dart';
 import 'package:school_mentor/roundButton.dart';
 
@@ -13,7 +14,7 @@ class _NoticeBoardTabsState extends State<NoticeBoardTabs> {
   late String selectedAudience;
   late String AudienceLabel;
   late List<String> Audience;
-
+  bool isloading = false;
   void _showAnnouncementBottomSheet(
       BuildContext context, String forWhom, String date, String details) {
     showModalBottomSheet(
@@ -128,10 +129,21 @@ class _NoticeBoardTabsState extends State<NoticeBoardTabs> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: "No Audience",
                   labelText: 'Audience',
                   value: selectedAudience.toString(),
-                  items: Audience,
+                  items: Audience.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedAudience = value!;
                     AudienceLabel = value;
@@ -345,53 +357,6 @@ class _NoticeBoardTabsState extends State<NoticeBoardTabs> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items
-                .map((item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    ))
-                .toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
         ),
       ),
     );

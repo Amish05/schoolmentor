@@ -1,6 +1,7 @@
 // ignore_for_file: non_constant_identifier_names, library_private_types_in_public_api, avoid_print
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/principalModule/Result/ResultsDetialpage.dart';
 import 'package:school_mentor/roundButton.dart';
 
@@ -24,7 +25,7 @@ class _ResultsTabState extends State<ResultsTab> {
   late List<String> Section;
   late List<String> Term;
   late List<String> assesment;
-
+  bool isloading = false;
   @override
   void initState() {
     super.initState();
@@ -109,41 +110,81 @@ class _ResultsTabState extends State<ResultsTab> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
-                  labelTitel: 'Pre-1',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Class Available',
                   labelText: 'Class',
                   value: selectedClass,
-                  items: Class,
+                  items: Class.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedClass = value!;
                     ClassLabel = value;
                   }),
                 ),
-                _buildDropdownField(
-                  labelTitel: 'A',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Section Available',
                   labelText: 'Section',
                   value: selectedSection.toString(),
-                  items: Section,
+                  items: Section.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedSection = value!;
                     SectionLabel = value;
                   }),
                 ),
-                _buildDropdownField(
-                  labelTitel: 'Final Year',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Term Available',
                   labelText: 'Term',
                   value: selectedTerm.toString(),
-                  items: Term,
+                  items: Term.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedTerm = value!;
                     TermLabel = value;
                   }),
                 ),
-                _buildDropdownField(
-                  labelTitel: 'Pre-1',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Assesment Available',
                   labelText: 'Class',
                   value: selectedassesment,
-                  items: assesment,
+                  items: assesment.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedassesment = value!;
                     assesmentlabel = value;
@@ -168,55 +209,6 @@ class _ResultsTabState extends State<ResultsTab> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items.map((String item) {
-              return DropdownMenuItem<String>(
-                value: item,
-                child: Text(
-                  item,
-                  style: const TextStyle(
-                      fontFamily: 'Poppins', color: Colors.black),
-                ),
-              );
-            }).toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
       ),
     );
   }

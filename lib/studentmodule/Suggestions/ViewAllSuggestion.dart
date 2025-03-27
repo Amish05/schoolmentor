@@ -26,12 +26,12 @@ class _ViewAllSuggestionsState extends State<ViewAllSuggestions> {
                 color: Color.fromARGB(255, 51, 51, 51)),
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '  My Suggestions',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -40,7 +40,7 @@ class _ViewAllSuggestionsState extends State<ViewAllSuggestions> {
                   color: Color.fromRGBO(51, 51, 51, 1),
                 ),
               ),
-              const SizedBox(
+              SizedBox(
                 height: 10,
               ),
               BuildCardSuggestions(

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 
 class CameraScreen extends StatefulWidget {
+  const CameraScreen({super.key});
+
   @override
   _CameraScreenState createState() => _CameraScreenState();
 }
@@ -57,7 +59,7 @@ class _CameraScreenState extends State<CameraScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Camera'),
+        title: const Text('Camera'),
       ),
       body: FutureBuilder<void>(
         future: _initializeControllerFuture,
@@ -70,12 +72,12 @@ class _CameraScreenState extends State<CameraScreen> {
             return Center(child: Text('Error: ${snapshot.error}'));
           } else {
             // If the Future is not complete, display a loading indicator
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
         },
       ),
       floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.camera),
+        child: const Icon(Icons.camera),
         onPressed: () async {
           try {
             // Ensure the camera is initialized before attempting to take a picture
@@ -113,7 +115,7 @@ class PreviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Preview'),
+        title: const Text('Preview'),
       ),
       body: Center(
         child: Column(
@@ -123,7 +125,7 @@ class PreviewScreen extends StatelessWidget {
               File(picturePath),
               width: MediaQuery.of(context).size.width * 0.8,
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -133,14 +135,14 @@ class PreviewScreen extends StatelessWidget {
                       onPictureAccepted!(picturePath);
                     }
                   },
-                  child: Text('Accept'),
+                  child: const Text('Accept'),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     // Navigate back to the camera screen to retake the picture
                     Navigator.pop(context);
                   },
-                  child: Text('Retake'),
+                  child: const Text('Retake'),
                 ),
               ],
             ),

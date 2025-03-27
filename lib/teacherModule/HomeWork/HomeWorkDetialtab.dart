@@ -5,13 +5,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/teacherModule/calender/calender.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/teacherModule/HomeWork/HomeWorkDetial.dart';
 import 'package:school_mentor/ServerUser.dart';
 
 class HomeWorkTab extends StatefulWidget {
-  HomeWorkTab({
+  const HomeWorkTab({
     super.key,
   });
   @override
@@ -58,7 +59,8 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
       String sectionId, String date, String subjectId) async {
     final Uri apiUrl = Uri.parse(
         '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/homework/?section=$sectionId&date=$date');
-
+    print(
+        '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/homework/?section=$sectionId&date=$date');
     final response = await http.get(
       apiUrl,
       headers: {
@@ -249,7 +251,7 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                               });
                               Navigator.of(context).pop();
                             },
-                            events: [], // Pass your list of events here
+                            events: const [], // Pass your list of events here
                           ),
                         ),
                       );
@@ -278,8 +280,9 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildDropdownField(
-                labelTitel: 'Select Class',
+              buildDropdownField(
+                context: context,
+                noDataMessage: 'No Class Available',
                 labelText: ClassLabel,
                 value: classes.map((e) => e['id']).contains(selectedClass)
                     ? selectedClass
@@ -290,8 +293,8 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                           child: Text(
                             classItem['name']!,
                             style: const TextStyle(
-                                fontSize: 18,
-                                color: Color.fromARGB(255, 77, 74, 74)),
+                              color: Colors.white,
+                            ),
                           ),
                         ))
                     .toList(),
@@ -307,8 +310,9 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                 },
                 isLoading: isLoadingClasses,
               ),
-              _buildDropdownField(
-                labelTitel: 'Select Section',
+              buildDropdownField(
+                context: context,
+                noDataMessage: 'No Section Available',
                 labelText: SectionLabel,
                 value: sections.map((e) => e['id']).contains(selectedSection)
                     ? selectedSection
@@ -319,8 +323,8 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                           child: Text(
                             sectionItem['name']!,
                             style: const TextStyle(
-                                fontSize: 18,
-                                color: Color.fromARGB(255, 77, 74, 74)),
+                              color: Colors.white,
+                            ),
                           ),
                         ))
                     .toList(),
@@ -376,8 +380,9 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                 ],
               ),
             ),
-            child: _buildDropdownField(
-              labelTitel: 'Select Subject',
+            child: buildDropdownField(
+              context: context,
+              noDataMessage: 'No Subject Available',
               labelText: SubjectLabel,
               value: Subject.map((e) => e['id']).contains(selectedSubject)
                   ? selectedSubject
@@ -387,7 +392,8 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                     child: Text(
                       SubjectItem['name']!,
                       style: const TextStyle(
-                          fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
+                        color: Colors.white,
+                      ),
                     ),
                   )).toList(),
               onChanged: (value) {
@@ -421,55 +427,6 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
             },
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-    required bool isLoading,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
-          child: isLoading
-              ? const CircularProgressIndicator(
-                  color: Color.fromARGB(255, 93, 216, 208),
-                )
-              : DropdownButtonFormField<String>(
-                  value: value,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      color: Color.fromARGB(255, 77, 74, 74)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white),
-                      hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items,
-                  onChanged: items.isNotEmpty ? onChanged : null,
-                ),
-        ),
       ),
     );
   }

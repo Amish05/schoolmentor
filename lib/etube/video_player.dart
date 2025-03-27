@@ -1,64 +1,104 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:permission_handler/permission_handler.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:school_mentor/ServerUser.dart';
+import 'package:school_mentor/etube/FullScreenVideoPage.dart';
 import 'package:school_mentor/etube/etube-main.dart';
 import 'package:video_player/video_player.dart';
-import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'dart:io';
 
 class VideoPlayerPage extends StatefulWidget {
   final Video video;
-  final userToken;
-  final userId;
-  final String baseUrl;
-
-  VideoPlayerPage({
-    required this.video,
-    required this.userToken,
-    required this.userId,
-    required this.baseUrl,
-  });
+  const VideoPlayerPage({super.key, required this.video});
 
   @override
   _VideoPlayerPageState createState() => _VideoPlayerPageState();
 }
 
 class _VideoPlayerPageState extends State<VideoPlayerPage> {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   List<Map<String, dynamic>> comments = [];
-  TextEditingController _commentController = TextEditingController();
+  final TextEditingController _commentController = TextEditingController();
   int likesCount = 0;
   bool isLiked = false;
   int commentsCount = 0;
   int viewsCount = 0;
+  String palyingvideourl = '';
   List<Video> nextVideos = [];
   bool _showComments = false;
+
+  bool _showControls = true;
+  Timer? _hideTimer;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.network(widget.video.videoUrl)
-      ..initialize().then((_) {
-        setState(() {});
-        incrementViewCount();
-      });
     fetchVideoDetails();
     fetchNextVideos();
+    _startHideTimer();
+  }
+
+  void _startHideTimer() {
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 5), () {
+      setState(() {
+        _showControls = false;
+      });
+    });
+  }
+
+  void _toggleControls() {
+    setState(() {
+      _showControls = !_showControls;
+    });
+    if (_showControls) {
+      _startHideTimer();
+    } else {
+      _hideTimer?.cancel();
+    }
+  }
+
+  Future<void> _initializeVideo() async {
+    _controller = VideoPlayerController.networkUrl(Uri.parse(palyingvideourl));
+    try {
+      await _controller!.initialize();
+      _controller!.addListener(() {
+        if (_controller!.value.position >= _controller!.value.duration) {
+          if (!_showControls) {
+            setState(() {
+              _showControls = true;
+            });
+          }
+          _hideTimer?.cancel();
+        }
+      });
+      setState(() {});
+      if (_controller!.value.hasError) {
+        print('VideoPlayer error: ${_controller!.value.errorDescription}');
+      } else {
+        incrementViewCount();
+        _controller!.play();
+      }
+    } catch (error) {
+      print('Error during video initialization: $error');
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _hideTimer?.cancel();
+    _controller?.dispose();
     _commentController.dispose();
     super.dispose();
   }
 
   void fetchVideoDetails() async {
     final Uri videoUrl = Uri.parse(
-        '${widget.baseUrl}/etube/${widget.userId}/content/${widget.video.id}/');
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/${widget.video.id}/');
     try {
       final response = await http.get(
         videoUrl,
@@ -67,7 +107,6 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           'Content-Type': 'application/json',
         },
       );
-
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         setState(() {
@@ -75,7 +114,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           isLiked = data['user_liked'] ?? false;
           commentsCount = data['total_comments'] ?? 0;
           viewsCount = data['total_views'] ?? 0;
+          palyingvideourl = data['video'] ?? '';
         });
+        if (palyingvideourl.isNotEmpty) {
+          _initializeVideo();
+        }
         fetchComments();
       }
     } catch (e) {
@@ -85,7 +128,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   void fetchComments() async {
     final Uri commentsUrl = Uri.parse(
-        '${widget.baseUrl}/etube/${widget.userId}/content/${widget.video.id}/comment/');
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/${widget.video.id}/comment/');
     try {
       final response = await http.get(
         commentsUrl,
@@ -94,12 +137,18 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           'Content-Type': 'application/json',
         },
       );
-
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        setState(() {
-          comments = List<Map<String, dynamic>>.from(data['results'] ?? []);
-        });
+        if (data is List) {
+          setState(() {
+            comments = List<Map<String, dynamic>>.from(data);
+          });
+        } else {
+          print('Unexpected data structure: ${data.runtimeType}');
+          setState(() {
+            comments = [];
+          });
+        }
       }
     } catch (e) {
       print('Error fetching comments: $e');
@@ -108,9 +157,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   void addComment(String comment) async {
     if (comment.isEmpty) return;
-
     final Uri addCommentUrl = Uri.parse(
-        '${widget.baseUrl}/etube/${widget.userId}/content/${widget.video.id}/comment/');
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/${widget.video.id}/comment/');
     try {
       final response = await http.post(
         addCommentUrl,
@@ -120,7 +168,6 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
         },
         body: jsonEncode({'text': comment}),
       );
-
       if (response.statusCode == 201 || response.statusCode == 200) {
         _commentController.clear();
         fetchComments();
@@ -135,7 +182,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   void toggleLike() async {
     final Uri likeUrl = Uri.parse(
-        '${widget.baseUrl}/etube/${widget.userId}/content/${widget.video.id}/like/');
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/${widget.video.id}/like/');
     try {
       final response = isLiked
           ? await http.delete(
@@ -152,23 +199,35 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                 'Content-Type': 'application/json',
               },
             );
-
       if (response.statusCode == 200 || response.statusCode == 201) {
         setState(() {
           isLiked = !isLiked;
           likesCount += isLiked ? 1 : -1;
         });
       } else {
-        print('Failed to toggle like: ${response.body}');
+        var responseData = jsonDecode(response.body);
+        String message = "Error toggling like";
+        if (responseData is Map && responseData.containsKey("msg")) {
+          List msgs = responseData["msg"];
+          if (msgs.isNotEmpty) {
+            message = msgs[0];
+          }
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
       }
     } catch (e) {
       print('Error toggling like: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Error toggling like")),
+      );
     }
   }
 
   void incrementViewCount() async {
     final Uri viewUrl = Uri.parse(
-        '${widget.baseUrl}/etube/${widget.userId}/content/${widget.video.id}/view/');
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/${widget.video.id}/view/');
     try {
       final response = await http.post(
         viewUrl,
@@ -177,7 +236,6 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           'Content-Type': 'application/json',
         },
       );
-
       if (response.statusCode == 201 || response.statusCode == 200) {
         setState(() {
           viewsCount++;
@@ -191,8 +249,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   }
 
   void fetchNextVideos() async {
-    final Uri apiUrl =
-        Uri.parse('${widget.baseUrl}/etube/${widget.userId}/content/foryou/');
+    final Uri apiUrl = Uri.parse(
+        '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/foryou/');
     try {
       final response = await http.get(
         apiUrl,
@@ -201,7 +259,6 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           'Content-Type': 'application/json',
         },
       );
-
       if (response.statusCode == 200) {
         List jsonResponse = json.decode(response.body)['results'];
         setState(() {
@@ -219,7 +276,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   void shareVideo() {
     Clipboard.setData(ClipboardData(text: widget.video.videoUrl)).then((_) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Video URL copied to clipboard!')),
+        const SnackBar(content: Text('Video URL copied to clipboard!')),
       );
     });
   }
@@ -228,19 +285,19 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     try {
       final status = await Permission.storage.request();
       if (status.isGranted) {
-        final response = await http.get(Uri.parse(widget.video.videoUrl));
+        final response = await http.get(Uri.parse(palyingvideourl));
         final directory = await getExternalStorageDirectory();
-        final filePath = '${directory!.path}/${widget.video.title}.mp4';
-
+        final filePath =
+            '${directory!.path.split('Android')[0]}Download/${widget.video.title}.mp4';
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
-
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Video downloaded to $filePath')),
         );
+        print('Video downloaded to $filePath');
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
               content:
                   Text('Storage permission is required to download video')),
         );
@@ -248,57 +305,65 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     } catch (e) {
       print('Error downloading video: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error downloading video')),
+        const SnackBar(content: Text('Error downloading video')),
       );
     }
   }
 
   Widget _buildVideoPlayer() {
-    return Stack(
-      alignment: Alignment.topLeft,
-      children: [
-        AspectRatio(
-          aspectRatio: _controller.value.aspectRatio,
-          child: VideoPlayer(_controller),
-        ),
-        Positioned(
-          top: 16,
-          left: 16,
-          child: GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: Container(
-              padding: EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.5),
-                shape: BoxShape.circle,
+    return GestureDetector(
+      onTap: () {
+        _toggleControls();
+      },
+      child: Stack(
+        alignment: Alignment.topLeft,
+        children: [
+          AspectRatio(
+            aspectRatio: _controller!.value.aspectRatio,
+            child: VideoPlayer(_controller!),
+          ),
+          if (_showControls)
+            Positioned(
+              top: 16,
+              left: 16,
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back, color: Colors.white),
+                ),
               ),
-              child: Icon(Icons.arrow_back, color: Colors.white),
             ),
-          ),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: _buildVideoControls(),
-        ),
-        Positioned(
-          bottom: 24,
-          left: 0,
-          right: 0,
-          child: VideoProgressIndicator(
-            _controller,
-            allowScrubbing: true,
-            colors: VideoProgressColors(
-              playedColor: Colors.blue,
-              bufferedColor: Colors.grey,
-              backgroundColor: Colors.white,
+          if (_showControls)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: _buildVideoControls(),
             ),
-          ),
-        ),
-      ],
+          if (_showControls)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: VideoProgressIndicator(
+                _controller!,
+                allowScrubbing: true,
+                colors: const VideoProgressColors(
+                  playedColor: Colors.blue,
+                  bufferedColor: Colors.grey,
+                  backgroundColor: Colors.white,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -307,29 +372,34 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       color: Colors.black.withOpacity(0.5),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const Spacer(),
           _buildControlButton(Icons.replay_10, () {
-            _controller.seekTo(
-              _controller.value.position - Duration(seconds: 10),
+            _controller!.seekTo(
+              _controller!.value.position - const Duration(seconds: 10),
             );
+            _startHideTimer();
           }),
           _buildControlButton(
-            _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+            _controller!.value.isPlaying ? Icons.pause : Icons.play_arrow,
             () {
               setState(() {
-                _controller.value.isPlaying
-                    ? _controller.pause()
-                    : _controller.play();
+                _controller!.value.isPlaying
+                    ? _controller!.pause()
+                    : _controller!.play();
               });
+              _startHideTimer();
             },
             isPlayButton: true,
           ),
           _buildControlButton(Icons.forward_10, () {
-            _controller.seekTo(
-              _controller.value.position + Duration(seconds: 10),
+            _controller!.seekTo(
+              _controller!.value.position + const Duration(seconds: 10),
             );
+            _startHideTimer();
           }),
+          const Spacer(),
+          _buildControlButton(Icons.fullscreen, _toggleFullscreen),
         ],
       ),
     );
@@ -340,6 +410,18 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     return IconButton(
       icon: Icon(icon, color: Colors.white, size: isPlayButton ? 36 : 24),
       onPressed: onPressed,
+    );
+  }
+
+  void _toggleFullscreen() {
+    if (!_controller!.value.isPlaying) {
+      _controller!.play();
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FullScreenVideoPage(controller: _controller!),
+      ),
     );
   }
 
@@ -385,7 +467,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
               BoxShadow(
                 color: Colors.black.withOpacity(0.1),
                 blurRadius: 10,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -398,8 +480,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                 height: 24,
                 color: isActive ? Colors.blue : Colors.grey,
               ),
-              SizedBox(height: 4),
-              Text(label, style: TextStyle(color: Colors.black, fontSize: 12)),
+              const SizedBox(height: 4),
+              Text(label,
+                  style: const TextStyle(color: Colors.black, fontSize: 12)),
             ],
           ),
         ),
@@ -409,21 +492,21 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   Widget _buildCommentsSection() {
     return AnimatedContainer(
-      duration: Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
       height: _showComments ? 340 : 0,
       child: ClipRRect(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(color: Colors.grey[300]!, width: 2),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
           ),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
+              const Padding(
+                padding: EdgeInsets.all(16.0),
                 child: Text(
                   'Comments',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -444,7 +527,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                           border:
                               Border.all(color: Colors.grey.withOpacity(0.5)),
                         ),
-                        padding: EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -455,28 +538,28 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                                       comment['user_avatar'] ?? ''),
                                   radius: 20,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    comment['user_name'] ?? 'User',
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.bold),
+                                    comment['member_name'] ?? 'User',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               comment['text'] ?? '',
-                              style: TextStyle(fontSize: 14),
+                              style: const TextStyle(fontSize: 14),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               comment['created_at'] != null
                                   ? formatDate(comment['created_at'])
                                   : 'Unknown date',
-                              style:
-                                  TextStyle(color: Colors.grey, fontSize: 12),
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 12),
                             ),
                           ],
                         ),
@@ -489,6 +572,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Row(
                   children: [
+                    const SizedBox(
+                      width: 5,
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _commentController,
@@ -504,7 +590,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                       ),
                     ),
                     IconButton(
-                      icon: Icon(Icons.send, color: Colors.blue),
+                      icon: const Icon(Icons.send, color: Colors.blue),
                       onPressed: () {
                         addComment(_commentController.text);
                       },
@@ -528,11 +614,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Next Videos',
+        const Text('Next Videos',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ListView.builder(
           shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemCount: nextVideos.length,
           itemBuilder: (context, index) {
             final video = nextVideos[index];
@@ -555,15 +641,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                 style: TextStyle(color: Colors.grey[600]),
               ),
               onTap: () {
+                Navigator.pop(context);
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => VideoPlayerPage(
-                      video: video,
-                      userToken: ServerUser().userToken,
-                      userId: widget.userId,
-                      baseUrl: widget.baseUrl,
-                    ),
+                    builder: (context) => VideoPlayerPage(video: video),
                   ),
                 );
               },
@@ -576,48 +658,51 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              height: 250,
-              width: double.infinity,
-              child: _controller.value.isInitialized
-                  ? _buildVideoPlayer()
-                  : Center(child: CircularProgressIndicator()),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.video.title,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '$viewsCount Views • ${widget.video.date}',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    widget.video.description,
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 16),
-                  _buildActionButtons(),
-                  SizedBox(height: 16),
-                  if (_showComments) _buildCommentsSection(),
-                  SizedBox(height: 16),
-                  _buildNextVideosList(),
-                ],
+    return SafeArea(
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 230,
+                width: double.infinity,
+                child: (_controller?.value.isInitialized ?? false)
+                    ? _buildVideoPlayer()
+                    : const Center(child: CircularProgressIndicator()),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.video.title,
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$viewsCount Views • ${widget.video.date}',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.video.description,
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildActionButtons(),
+                    const SizedBox(height: 16),
+                    if (_showComments) _buildCommentsSection(),
+                    const SizedBox(height: 16),
+                    _buildNextVideosList(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

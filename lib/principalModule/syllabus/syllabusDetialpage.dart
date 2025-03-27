@@ -25,12 +25,12 @@ class _syllabusDetailPageState extends State<syllabusDetailPage> {
                 color: Color.fromARGB(255, 51, 51, 51)),
           ),
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(20),
+        body: const Padding(
+          padding: EdgeInsets.all(20),
           child: Column(
             children: [
-              const TutorialButton(),
-              const SizedBox(
+              TutorialButton(),
+              SizedBox(
                 height: 10,
               ),
               Expanded(

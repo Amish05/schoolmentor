@@ -1,7 +1,6 @@
 // ignore_for_file: camel_case_types, avoid_print, prefer_typing_uninitialized_variables, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
-import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/teacherModule/Academics/Academics.dart';
 import 'package:school_mentor/teacherModule/MyLeave/myleavehome.dart';
 import 'package:school_mentor/teacherModule/NoticeBoard/NoticeBoard.dart';

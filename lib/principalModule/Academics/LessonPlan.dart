@@ -3,12 +3,13 @@
 import 'dart:convert';
 import 'package:school_mentor/ServerUser.dart';
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/principalModule/Academics/lessonplan/LessonPlanhome.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:http/http.dart' as http;
 
 class LessonPlanTabs extends StatefulWidget {
-  LessonPlanTabs({
+  const LessonPlanTabs({
     super.key,
   });
   @override
@@ -28,6 +29,7 @@ class _LessonPlanTabsState extends State<LessonPlanTabs> {
   bool isLoadingSubjects = false;
 
   int selectedIndex = 0;
+  @override
   void initState() {
     super.initState();
     ClassLabel = 'Select Class';
@@ -198,12 +200,16 @@ class _LessonPlanTabsState extends State<LessonPlanTabs> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
                   labelText: ClassLabel,
                   value: selectedClass,
                   items: Classlist.map((classItem) => DropdownMenuItem<String>(
                         value: classItem['id'],
-                        child: Text(classItem['name']!),
+                        child: Text(
+                          classItem['name']!,
+                          style: const TextStyle(color: Colors.white),
+                        ),
                       )).toList(),
                   onChanged: (value) {
                     setState(() {
@@ -217,12 +223,16 @@ class _LessonPlanTabsState extends State<LessonPlanTabs> {
                   isLoading: isLoadingClasses,
                   noDataMessage: 'No Class Available',
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
                   labelText: SubjectLabel,
                   value: selectedSubject,
                   items: SubjectList.map((subject) => DropdownMenuItem<String>(
                         value: subject['id'],
-                        child: Text(subject['name']!),
+                        child: Text(
+                          subject['name']!,
+                          style: const TextStyle(color: Colors.white),
+                        ),
                       )).toList(),
                   onChanged: (value) {
                     setState(() {
@@ -243,84 +253,42 @@ class _LessonPlanTabsState extends State<LessonPlanTabs> {
             height: 15,
           ),
           RoundedButton(
-              textColor: Colors.white,
-              color: const Color.fromRGBO(78, 116, 249, 1),
-              text: 'Next',
-              onPressed: () {
+            textColor: Colors.white,
+            color: const Color.fromRGBO(78, 116, 249, 1),
+            text: 'Next',
+            onPressed: () {
+              List<String> missingFields = [];
+
+              if (selectedClass == null) missingFields.add("Class");
+              if (selectedSubject == null) missingFields.add("Subject");
+              if (selectedsection == null) missingFields.add("Section");
+
+              if (missingFields.isNotEmpty) {
+                String message = "Please select: ${missingFields.join(', ')}";
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(message),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              } else {
                 Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => LessonPlanHome(
-                        calss_id: selectedClass,
-                        syllabus_id: selectedSubject,
-                        section_id: selectedsection,
-                      ),
-                    ));
-              }),
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => LessonPlanHome(
+                      calss_id: selectedClass,
+                      syllabus_id: selectedSubject,
+                      section_id: selectedsection,
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
           const SizedBox(
             height: 20,
           )
         ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-    required bool isLoading,
-    required String noDataMessage,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(),
-                )
-              : DropdownButtonFormField<String>(
-                  value:
-                      value != null && items.any((item) => item.value == value)
-                          ? value
-                          : null,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.black),
-                  hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items.isEmpty
-                      ? [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(
-                              noDataMessage,
-                              style: const TextStyle(
-                                color: Colors.grey,
-                              ),
-                            ),
-                          )
-                        ]
-                      : items,
-                  onChanged: items.isNotEmpty ? onChanged : null,
-                ),
-        ),
       ),
     );
   }

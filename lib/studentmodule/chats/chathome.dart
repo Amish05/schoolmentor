@@ -3,6 +3,8 @@ import 'package:school_mentor/studentmodule/chats/personal/Personal.dart';
 import 'package:school_mentor/studentmodule/chats/groupchat/groupchat.dart';
 
 class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key});
+
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
@@ -16,7 +18,7 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Text(
+            const Text(
               'CHATS',
               style: TextStyle(
                   fontFamily: 'Poppins',
@@ -24,15 +26,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   fontSize: 24,
                   color: Color.fromRGBO(15, 15, 15, 0.918)),
             ),
-            SizedBox(width: 138), // Add some space between the text and icon
+            const SizedBox(width: 138), // Add some space between the text and icon
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color.fromARGB(255, 93, 216, 208),
+                color: Color.fromARGB(255, 93, 216, 208),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.person, // Change to your desired icon
                 color:
                     Colors.white, // Change to grey or any other desired color
@@ -66,7 +68,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ? Colors.blue
                                   : Colors.grey,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               'Personal',
                               style: TextStyle(
@@ -111,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ? Colors.blue
                                   : Colors.grey,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               'Groups',
                               style: TextStyle(
@@ -143,7 +145,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           Expanded(
             child:
-                _showPersonalChats ? PersonalChatWidget() : GroupChatWidget(),
+                _showPersonalChats ? const PersonalChatWidget() : const GroupChatWidget(),
           ),
         ],
       ),

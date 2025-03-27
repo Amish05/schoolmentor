@@ -9,7 +9,7 @@ class ChatDetailScreen extends StatefulWidget {
   String? selectedContactName;
   String? selectedContactNumber;
 
-  ChatDetailScreen({
+  ChatDetailScreen({super.key, 
     required this.personName,
     required this.imageUrl,
   });
@@ -26,7 +26,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -41,22 +41,22 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 height: 36.0,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   widget.personName,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 2),
               ],
             ),
-            SizedBox(width: 59),
+            const SizedBox(width: 59),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.6),
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.6),
               decoration: BoxDecoration(
-                color: Color.fromRGBO(93, 216, 208, 0.2),
+                color: const Color.fromRGBO(93, 216, 208, 0.2),
                 borderRadius: BorderRadius.circular(20.0),
               ),
             ),
@@ -67,7 +67,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         children: [
           Expanded(
             child: ListView(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               reverse: true, // To display messages from bottom to top
               children: [
                 _buildMessage(
@@ -110,13 +110,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       required bool isImage}) {
     if (isImage) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           mainAxisAlignment:
               isReceived ? MainAxisAlignment.start : MainAxisAlignment.end,
           children: [
             Container(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.grey[200],
                 borderRadius: BorderRadius.circular(12),
@@ -128,10 +128,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     'images/chatimage.jpeg',
                     width: 150,
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     time,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.black54,
                       fontSize: 12,
                     ),
@@ -144,13 +144,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       );
     } else {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           mainAxisAlignment:
               isReceived ? MainAxisAlignment.start : MainAxisAlignment.end,
           children: [
             Container(
-              padding: EdgeInsets.all(12),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isReceived ? Colors.grey[200] : Colors.purple,
                 borderRadius: BorderRadius.circular(12),
@@ -164,7 +164,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                       color: isReceived ? Colors.black : Colors.white,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     time,
                     style: TextStyle(
@@ -183,18 +183,18 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
   Widget _buildMessageInputField(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8),
       child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.attach_file),
+            icon: const Icon(Icons.attach_file),
             onPressed: () {
               showModalBottomSheet(
                 context: context,
                 builder: (context) {
                   return Container(
-                    decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 247, 246, 246),
+                    decoration: const BoxDecoration(
+                      color: Color.fromARGB(255, 247, 246, 246),
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(20),
                         topRight: Radius.circular(20),
@@ -209,13 +209,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               IconButton(
-                                icon: Icon(Icons.close),
-                                color: Color.fromARGB(255, 36, 33, 33),
+                                icon: const Icon(Icons.close),
+                                color: const Color.fromARGB(255, 36, 33, 33),
                                 onPressed: () {
                                   Navigator.pop(context);
                                 },
                               ),
-                              Text(
+                              const Text(
                                 'Share Content',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -223,7 +223,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                   color: Colors.black,
                                 ),
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 50,
                               ),
                             ],
@@ -240,12 +240,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           Expanded(
             child: Container(
               height: 40,
-              padding: EdgeInsets.symmetric(vertical: 2, horizontal: 15),
+              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 15),
               decoration: BoxDecoration(
-                color: Color.fromARGB(68, 106, 170, 233),
+                color: const Color.fromARGB(68, 106, 170, 233),
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: TextField(
+              child: const TextField(
                 decoration: InputDecoration(
                   hintText: 'Type a message...',
                   border: InputBorder.none,
@@ -254,7 +254,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(Icons.send),
+            icon: const Icon(Icons.send),
             color: Colors.purple,
             onPressed: () {
               // Send message functionality here
@@ -275,7 +275,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CameraScreen(),
+              builder: (context) => const CameraScreen(),
             ),
           );
         }),
@@ -284,7 +284,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => docpicker(title: ''),
+              builder: (context) => const docpicker(title: ''),
             ),
           );
         }),
@@ -293,7 +293,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ImagePickerExample(),
+              builder: (context) => const ImagePickerExample(),
             ),
           );
         }),
@@ -310,12 +310,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         InkWell(
           onTap: onTap,
           child: Row(
             children: [
-              SizedBox(width: 25),
+              const SizedBox(width: 25),
               Container(
                 width: 50,
                 height: 50,
@@ -325,19 +325,19 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 ),
                 child: Icon(icon, color: Colors.black),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Text(
                 label,
-                style: TextStyle(
-                  color: const Color.fromARGB(255, 24, 23, 23),
+                style: const TextStyle(
+                  color: Color.fromARGB(255, 24, 23, 23),
                   fontSize: 16,
                 ),
               ),
             ],
           ),
         ),
-        SizedBox(height: 2),
-        Divider(
+        const SizedBox(height: 2),
+        const Divider(
           color: Color(0xFFF5F6F6),
           thickness: 1,
         ),
@@ -372,13 +372,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
 // Dummy screens for demonstration purposes
 class CameraScreen extends StatelessWidget {
+  const CameraScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Camera'),
+        title: const Text('Camera'),
       ),
-      body: Center(
+      body: const Center(
         child: Text('Camera Screen'),
       ),
     );
@@ -395,7 +397,7 @@ class docpicker extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
       ),
-      body: Center(
+      body: const Center(
         child: Text('Document Picker Screen'),
       ),
     );
@@ -403,13 +405,15 @@ class docpicker extends StatelessWidget {
 }
 
 class ImagePickerExample extends StatelessWidget {
+  const ImagePickerExample({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Media'),
+        title: const Text('Media'),
       ),
-      body: Center(
+      body: const Center(
         child: Text('Media Picker Screen'),
       ),
     );

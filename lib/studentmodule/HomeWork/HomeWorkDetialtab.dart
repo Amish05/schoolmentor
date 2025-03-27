@@ -61,6 +61,7 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
               date: DateFormat('yyyy-MM-dd')
                   .format(DateTime.parse(item['created_at'])),
               imageurl: item['created_by_detail']['image'],
+              attachemets:item['attachemets'],
             );
           }).toList();
         });
@@ -148,7 +149,7 @@ class _HomeWorkTabState extends State<HomeWorkTab> {
                               fetchHomeWorkData(dateFrom);
                               Navigator.of(context).pop();
                             },
-                            events: [],
+                            events: const [],
                           ),
                         ),
                       );

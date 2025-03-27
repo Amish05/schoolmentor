@@ -1,7 +1,6 @@
 // ignore_for_file: camel_case_types, file_names
 
 import 'package:flutter/material.dart';
-// import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/principalModule/Academics/AcademicsPagetabs.dart';
 import 'package:school_mentor/tutorialButton.dart';
 

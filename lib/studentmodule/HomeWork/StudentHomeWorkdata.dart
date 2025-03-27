@@ -5,6 +5,7 @@ class StudentHomeWorkdata {
   String imageurl;
   String detial;
   int Id;
+  final attachemets;
 
   StudentHomeWorkdata(
       {required this.name,
@@ -12,5 +13,6 @@ class StudentHomeWorkdata {
       required this.date,
       required this.imageurl,
       required this.detial,
-      required this.Id});
+      required this.Id,
+      required this.attachemets});
 }

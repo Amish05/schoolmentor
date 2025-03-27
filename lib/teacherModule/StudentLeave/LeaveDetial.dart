@@ -204,43 +204,58 @@ class _LeavedetialState extends State<Leavedetial> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   OutlinedButton(
-                    onPressed: () {
-                      PostLeave("Rejected", widget.leave['id'].toString());
-                    },
+                    onPressed: widget.leave['status'] == 'Rejected'
+                        ? null
+                        : () {
+                            PostLeave(
+                                "Rejected", widget.leave['id'].toString());
+                          },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
-                      side: const BorderSide(color: Colors.red),
+                      side: BorderSide(
+                          color: widget.leave['status'] == 'Rejected'
+                              ? Colors.grey
+                              : Colors.red),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                     child: const Text(
                       'Reject',
                       style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                          color: Color.fromRGBO(255, 102, 102, 1)),
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                        color: Color.fromRGBO(255, 102, 102, 1),
+                      ),
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {
-                      PostLeave("Approved", widget.leave['id'].toString());
-                    },
+                    onPressed: widget.leave['status'] == 'Approved'
+                        ? null
+                        : () {
+                            PostLeave(
+                                "Approved", widget.leave['id'].toString());
+                          },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
-                      backgroundColor: Colors.blue,
+                      backgroundColor: widget.leave['status'] == 'Approved'
+                          ? Colors.grey
+                          : Colors.blue,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                     child: const Text(
                       'Accept',
                       style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
-                          color: Colors.white),
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],

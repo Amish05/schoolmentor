@@ -12,7 +12,7 @@ class NoteBookDetail extends StatefulWidget {
   final syllabus_id;
   final SelectedNoteBookName;
   final calss_id;
-  NoteBookDetail({
+  const NoteBookDetail({
     super.key,
     required this.Notebooklessonplan,
     required this.SelectedNoteBookName,

@@ -1,6 +1,8 @@
 // ignore_for_file: non_constant_identifier_names, use_key_in_widget_constructors, library_private_types_in_public_api
 
+
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 
 class ResultsTab extends StatefulWidget {
@@ -14,7 +16,7 @@ class _ResultsTabState extends State<ResultsTab> {
   late String ExamTypeLabel;
 
   late List<String> ExamType;
-
+  bool isloading = false;
   List<Map<String, String?>> generateSampleStudentMarks() {
     return [
       {
@@ -460,11 +462,21 @@ class _ResultsTabState extends State<ResultsTab> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildDropdownField(
-                        labelTitel: 'Final Year',
+                      buildDropdownField(
+                        context: context,
+                        isLoading: isloading,
+                        noDataMessage: "NO Exame Type Available",
                         labelText: 'Exam Type',
                         value: selectedExamType.toString(),
-                        items: ExamType,
+                        items: ExamType.map((String item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }).toList(),
                         onChanged: (value) => setState(() {
                           selectedExamType = value!;
                           ExamTypeLabel = value;
@@ -486,54 +498,6 @@ class _ResultsTabState extends State<ResultsTab> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-            hint: Text(
-              // Set hint to show when nothing is chosen
-              labelText,
-              style: const TextStyle(
-                  fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-            ),
-            items: items.map((String item) {
-              return DropdownMenuItem<String>(
-                value: item,
-                child: Text(
-                  item,
-                  style: const TextStyle(color: Colors.black),
-                ),
-              );
-            }).toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
       ),
     );
   }

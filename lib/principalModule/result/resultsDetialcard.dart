@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ResultsDetailCard extends StatefulWidget {
+  const ResultsDetailCard({super.key});
+
   @override
   State<ResultsDetailCard> createState() => _ResultsDetailCardState();
 }

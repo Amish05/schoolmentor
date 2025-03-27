@@ -89,6 +89,7 @@ class _GradewizeNotebookpageState extends State<GradewizeNotebookpage> {
     }
   }
 
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(

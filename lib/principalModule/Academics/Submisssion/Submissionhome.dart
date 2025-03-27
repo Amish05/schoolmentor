@@ -1,7 +1,7 @@
 // ignore_for_file: camel_case_types, library_private_types_in_public_api, use_key_in_widget_constructors, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/principalModule/Academics/Submisssion/gradewisenotebookpage.dart';
 import 'package:school_mentor/principalModule/Academics/Submisssion/teacherwizenotebookpage.dart';
 import 'package:school_mentor/principalModule/calender/calender.dart';
@@ -396,37 +396,36 @@ class _SubmissionHomeState extends State<SubmissionHome> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
-                  labelTitel: 'Select Class',
-                  labelText: ClassLabel,
-                  value: classes.map((e) => e['id']).contains(selectedClass)
-                      ? selectedClass
-                      : null,
-                  items: classes
-                      .map((classItem) => DropdownMenuItem<String>(
-                            value: classItem['id']!,
-                            child: Text(
-                              classItem['name']!,
-                              style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Color.fromARGB(255, 77, 74, 74)),
-                            ),
-                          ))
-                      .toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedClass = value!;
-                      ClassLabel = classes.firstWhere(
-                          (classItem) => classItem['id'] == value)['name']!;
-                      selectedSection = '';
-                      SectionLabel = 'Select Section';
-                      fetchSections(value);
-                    });
-                  },
-                  isLoading: isLoadingClasses,
-                ),
-                _buildDropdownField(
-                  labelTitel: 'Select Section',
+                buildDropdownField(
+                    labelText: ClassLabel,
+                    value: classes.map((e) => e['id']).contains(selectedClass)
+                        ? selectedClass
+                        : null,
+                    items: classes
+                        .map((classItem) => DropdownMenuItem<String>(
+                              value: classItem['id']!,
+                              child: Text(
+                                classItem['name']!,
+                                 style:const TextStyle(color: Colors.white),
+                              ),
+                            ))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedClass = value!;
+                        ClassLabel = classes.firstWhere(
+                            (classItem) => classItem['id'] == value)['name']!;
+                        selectedSection = '';
+                        SectionLabel = 'Select Section';
+                        fetchSections(value);
+                      });
+                    },
+                    isLoading: isLoadingClasses,
+                    context: context,
+                    noDataMessage: 'No Class Available'),
+                buildDropdownField(
+                  context: context,
+                  noDataMessage: 'No Section Available',
                   labelText: SectionLabel,
                   value: sections.map((e) => e['id']).contains(selectedSection)
                       ? selectedSection
@@ -436,9 +435,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                             value: sectionItem['id']!,
                             child: Text(
                               sectionItem['name']!,
-                              style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Color.fromARGB(255, 77, 74, 74)),
+                               style:const TextStyle(color: Colors.white),
                             ),
                           ))
                       .toList(),
@@ -509,26 +506,26 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                 ],
               ),
             ),
-            child: _buildDropdownField(
-              labelTitel: 'Select teacher',
-              labelText: TeacherLabel,
-              value: Teacher.contains(selectedTeacher) ? selectedTeacher : null,
-              items: Teacher.map((teacherName) => DropdownMenuItem<String>(
-                    value: teacherName,
-                    child: Text(
-                      teacherName,
-                      style: const TextStyle(
-                          fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                    ),
-                  )).toList(),
-              onChanged: (value) {
-                setState(() {
-                  selectedTeacher = value!;
-                  TeacherLabel = value;
-                });
-              },
-              isLoading: isLoadingClasses,
-            ),
+            child: buildDropdownField(
+                context: context,
+                labelText: TeacherLabel,
+                value:
+                    Teacher.contains(selectedTeacher) ? selectedTeacher : null,
+                items: Teacher.map((teacherName) => DropdownMenuItem<String>(
+                      value: teacherName,
+                      child: Text(
+                        teacherName,
+                         style:const TextStyle(color: Colors.white),
+                      ),
+                    )).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedTeacher = value!;
+                    TeacherLabel = value;
+                  });
+                },
+                isLoading: isLoadingClasses,
+                noDataMessage: 'No class Available'),
           ),
           const SizedBox(
             height: 15,
@@ -656,7 +653,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                                     }
                                     Navigator.of(context).pop();
                                   },
-                                  events: [], // Pass your list of events here
+                                  events: const [], // Pass your list of events here
                                 ),
                               ),
                             );
@@ -730,7 +727,7 @@ class _SubmissionHomeState extends State<SubmissionHome> {
                                     }
                                     Navigator.of(context).pop();
                                   },
-                                  events: [], // Pass your list of events here
+                                  events: const [], // Pass your list of events here
                                 ),
                               ),
                             );
@@ -746,55 +743,6 @@ class _SubmissionHomeState extends State<SubmissionHome> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-    required bool isLoading,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
-          child: isLoading
-              ? const CircularProgressIndicator(
-                  color: Color.fromARGB(255, 93, 216, 208),
-                )
-              : DropdownButtonFormField<String>(
-                  value: value,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      color: Color.fromARGB(255, 77, 74, 74)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white),
-                  hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items,
-                  onChanged:items.isNotEmpty ? onChanged : null,
-                ),
-        ),
-      ),
     );
   }
 }

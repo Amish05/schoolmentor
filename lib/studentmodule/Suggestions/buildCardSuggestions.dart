@@ -6,7 +6,7 @@ class BuildCardSuggestions extends StatefulWidget {
   final String description;
   final String date;
 
-  BuildCardSuggestions({
+  const BuildCardSuggestions({
     Key? key,
     required this.title,
     required this.description,

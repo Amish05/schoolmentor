@@ -89,7 +89,7 @@ class _AcademicsPagetabsState extends State<AcademicsPagetabs> {
                 });
               },
               children: [
-                LessonPlanTabs(
+             const   LessonPlanTabs(
                 ),
                 SubmissionHome(),
                 CalendersHome(),

@@ -1,6 +1,7 @@
 // ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names, file_names, prefer_typing_uninitialized_variables
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -13,7 +14,7 @@ class LessonPlanHomePagetabs extends StatefulWidget {
   final calss_id;
   final section_id;
 
-  LessonPlanHomePagetabs({
+  const LessonPlanHomePagetabs({
     super.key,
     required this.filteredbookworkIds,
     required this.calss_id,
@@ -31,7 +32,7 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
   List<String> NoteBooktype = [];
   List<String> NoteBookName = [];
   String? selectedNoteBooktype;
-  PageController _pageController = PageController();
+  final PageController _pageController = PageController();
 
   final List<String> LessonPlanHome_tab = [
     'Book Work',
@@ -326,11 +327,21 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
                           color: Colors.white),
                     ),
                   ),
-                  _buildDropdownField(
-                    labelTitel: 'NoteBook',
+                  buildDropdownField(
+                    context: context,
+                    isLoading: isLoading,
+                    noDataMessage: 'No Note Book Available',
                     labelText: 'NoteBook',
                     value: selectedNoteBooktype,
-                    items: NoteBooktype,
+                    items: NoteBooktype.map((String item) {
+                      return DropdownMenuItem<String>(
+                        value: item,
+                        child: Text(
+                          item,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      );
+                    }).toList(),
                     onChanged: (value) => setState(() {
                       selectedNoteBooktype = value!;
                       NoteBooktypeLabel = value;
@@ -369,7 +380,7 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
                               builder: (context) => NoteBookWork(
                                 selectedNoteBook: selectedNoteBooktype,
                                 NoteBookId: selectedNoteBookData,
-                                SelectedNoteBookName:SelectedNoteBookName,
+                                SelectedNoteBookName: SelectedNoteBookName,
                                 calss_id: widget.calss_id,
                                 syllabus_id: widget.syllabus_id,
                               ),
@@ -380,56 +391,6 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
                     },
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: isLoadingNoteBookType
-              ? const CircularProgressIndicator()
-              : DropdownButtonFormField<String>(
-                  value: value,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white),
-                  hint: Text(
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items.map((String item) {
-                    return DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged:items.isNotEmpty ? onChanged : null,
-                ),
         ),
       ),
     );
@@ -661,4 +622,3 @@ class _LessonPlanHomePagetabsState extends State<LessonPlanHomePagetabs> {
     );
   }
 }
-

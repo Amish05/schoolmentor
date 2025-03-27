@@ -3,6 +3,8 @@ import 'package:school_mentor/teacherModule/chats/groupchat/groupmemebers.dart';
 import 'package:school_mentor/teacherModule/chats/personal/inbox.dart';
 
 class GroupChatWidget extends StatelessWidget {
+  const GroupChatWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -38,16 +40,16 @@ class GroupChatWidget extends StatelessWidget {
             );
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
                 vertical: 8.0, horizontal: 16.0), // Adjust padding
             child: Container(
-              padding: EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(8.0),
               width: MediaQuery.of(context).size.width - 32, // Adjust width
               height: 120.0, // Adjust height
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10.0),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: Color.fromRGBO(27, 25, 86, 0.1), // Shadow color
                     spreadRadius: 3,
@@ -67,12 +69,12 @@ class GroupChatWidget extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius:
                               BorderRadius.circular(10.0), // Rounded corners
-                          color: Color.fromRGBO(244, 245, 246, 1),
+                          color: const Color.fromRGBO(244, 245, 246, 1),
                         ),
                         child: Center(
                           child: Text(
                             '${groupMembers.length}',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 19,
                               fontWeight: FontWeight.w600,
@@ -81,38 +83,38 @@ class GroupChatWidget extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               groupName,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               groupType,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.grey,
                               ),
                             ),
-                            SizedBox(height: 4),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Row(
                               children: [
                                 // Display profile pictures of 4 group members
                                 for (int i = 0; i < 4; i++)
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 12,
                                     backgroundImage:
                                         AssetImage('images/timtabelimage.png'),
                                     // You can replace this with actual profile pictures
                                   ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                               ],
                             ),
                           ],

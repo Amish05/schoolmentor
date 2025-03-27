@@ -5,7 +5,7 @@ class AnnouncementBottomSheet extends StatelessWidget {
   final String date;
   final String details;
 
-  AnnouncementBottomSheet({
+  const AnnouncementBottomSheet({super.key, 
     required this.forWhom,
     required this.date,
     required this.details,

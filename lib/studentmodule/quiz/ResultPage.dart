@@ -14,7 +14,7 @@ class ResultPage extends StatelessWidget {
   final int incorrectAnswers;
   final double completionPercentage;
 
-  ResultPage({
+  const ResultPage({super.key, 
     required this.questions,
     required this.accuracies,
     required this.score,
@@ -37,7 +37,7 @@ class ResultPage extends StatelessWidget {
             Navigator.pop(context);
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => StartQuizPage()),
+              MaterialPageRoute(builder: (context) => const StartQuizPage()),
             );
           },
         ),
@@ -137,7 +137,7 @@ class ResultPage extends StatelessWidget {
                     ),
                     onPressed: () {
                       Navigator.pop(context);
-                      MaterialPageRoute(builder: (context) => StartQuizPage());
+                      MaterialPageRoute(builder: (context) => const StartQuizPage());
                     },
                     child: const Text('Done',
                         style: TextStyle(
@@ -149,7 +149,7 @@ class ResultPage extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: Color.fromARGB(225, 214, 208, 208),
+                        color: const Color.fromARGB(225, 214, 208, 208),
                         width: 2.0,
                       ),
                       borderRadius: BorderRadius.circular(

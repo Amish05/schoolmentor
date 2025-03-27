@@ -1,7 +1,6 @@
 // ignore_for_file: camel_case_types, avoid_print, prefer_typing_uninitialized_variables, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
-import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/principalModule/Academics/Academics.dart';
 import 'package:school_mentor/principalModule/HomeWork/HomeWork.dart';
 import 'package:school_mentor/principalModule/MyLeave/myleavehome.dart';
@@ -12,7 +11,6 @@ import 'package:school_mentor/principalModule/attendance/attendance.dart';
 import 'package:school_mentor/principalModule/datesheet/datesheet.dart';
 import 'package:school_mentor/principalModule/esential/academic_operations_card1.dart';
 import 'package:school_mentor/principalModule/meeting/meetinghome.dart';
-import 'package:school_mentor/principalModule/notebook/notebook.dart';
 import 'package:school_mentor/principalModule/quiz/quizhome.dart';
 import 'package:school_mentor/principalModule/result/results.dart';
 import 'package:school_mentor/principalModule/syllabus/syllabus.dart';
@@ -382,7 +380,7 @@ class _academic_operationsState extends State<academic_operations> {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => attendance(),
+                      builder: (context) => const attendance(),
                     ));
               },
             ),

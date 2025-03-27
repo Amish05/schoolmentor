@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/studentmodule/StudentuserData.dart';
 import 'dart:convert';
@@ -26,12 +27,13 @@ class _AttendanceRecordState extends State<AttendanceRecord> {
   late String yearLabel;
   late List<String> months;
   late Future<Map<String, dynamic>> attendanceFuture;
+  bool isloading = false;
   Future<Map<String, dynamic>> fetchAttendanceRecord() async {
     final selectedMonthIndex = months.indexOf(selectedMonth) + 1;
     try {
       final response = await http.get(
         Uri.parse(
-            '${ServerUser().baseUrl}/api/academic/${widget.studentData.User_id}/student/1/attendance/detail/?month=$selectedMonthIndex&year=$selectedYear'),
+            '${ServerUser().baseUrl}/api/academic/${ServerUser().userId}/student/${ServerUser().idfrom_Member}/attendance/detail/?month=$selectedMonthIndex&year=$selectedYear'),
         headers: {
           'Authorization': 'Bearer ${ServerUser().userToken}',
         },
@@ -120,8 +122,10 @@ class _AttendanceRecordState extends State<AttendanceRecord> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildDropdownField(
-                        labelTitel: 'Month',
+                      buildDropdownField(
+                        context: context,
+                        noDataMessage: 'Select Month',
+                        isLoading: isloading,
                         labelText: monthLabel,
                         value: selectedMonth,
                         items: months
@@ -147,9 +151,8 @@ class _AttendanceRecordState extends State<AttendanceRecord> {
                           monthLabel = value;
                         }),
                       ),
-                      _buildDropdownField(
-                        labelTitel: 'Year',
-                        labelText: yearLabel,
+                      buildDropdownField(
+context: context,isLoading: isloading,noDataMessage: 'Select Year',                        labelText: yearLabel,
                         value: selectedYear.toString(),
                         items: List.generate(
                                 6, (index) => DateTime.now().year - index)
@@ -242,46 +245,7 @@ class _AttendanceRecordState extends State<AttendanceRecord> {
     );
   }
 
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-            hint: Text(
-              // Set hint to show when nothing is chosen
-              labelText,
-              style: const TextStyle(
-                  fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-            ),
-            items: items,
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
-      ),
-    );
-  }
-
+  
   void updateMonthsList(int year) {
     final now = DateTime.now();
     final currentYear = now.year;

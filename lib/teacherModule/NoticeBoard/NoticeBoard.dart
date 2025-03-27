@@ -1,7 +1,6 @@
 // ignore_for_file: camel_case_types, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
-import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/teacherModule/NoticeBoard/NoticeBoardCard.dart';
 import 'package:school_mentor/tutorialButton.dart';
 
@@ -31,12 +30,12 @@ class _NoticeBoardState extends State<NoticeBoard> {
                 color: Color.fromARGB(255, 51, 51, 51)),
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.all(20),
           child: Column(
             children: [
-              const TutorialButton(),
-              const SizedBox(
+              TutorialButton(),
+              SizedBox(
                 height: 10,
               ),
               NoticeBoardCard(

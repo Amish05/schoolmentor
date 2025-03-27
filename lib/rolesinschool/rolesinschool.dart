@@ -162,6 +162,9 @@ class _RolesInSchoolScreenState extends State<RolesInSchoolScreen> {
                               ServerUser().updateUserId(
                                 id: school['id'].toString(),
                               );
+                               ServerUser().updateUseridfromMember(
+                                idfromMember: school['student']['id'].toString(),
+                              );
                               Navigator.pop(context);
 
                               Navigator.push(

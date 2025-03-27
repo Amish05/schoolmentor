@@ -9,7 +9,7 @@ class SuggestionsDetial extends StatefulWidget {
   final String yourRemarks;
   final String principalRemarks;
 
-  SuggestionsDetial({
+  const SuggestionsDetial({
     Key? key,
     required this.subject,
     required this.description,

@@ -198,6 +198,14 @@ class _HomeState extends State<Homeprincipal> {
                     );
                   },
                 ),
+                 ListTile(
+                  leading: const Icon(Icons.password_rounded),
+                  title: const Text('Logout'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pop(context);
+                  },
+                ),
               ],
             ),
           ),
@@ -243,12 +251,9 @@ class _HomeState extends State<Homeprincipal> {
                       _selectedIndex = index;
                     });
                   },
-                  children: [
-                    HomePage(),
+                  children:const [
+                     HomePage(),
                     ETUBE(
-                      userId: ServerUser().userId,
-                      userToken: ServerUser().userToken,
-                      baseUrl: '${ServerUser().baseUrl}/api',
                     ),
                     NotificationsScreen(),
                     ChatScreen(),

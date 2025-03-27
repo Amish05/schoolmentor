@@ -5,13 +5,14 @@ import 'package:school_mentor/ServerUser.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/principalModule/attendance/AttendanceOption.dart';
 import 'package:school_mentor/principalModule/attendance/StudentAttendancedata.dart';
 import 'package:school_mentor/principalModule/calender/calender.dart';
 import 'package:school_mentor/roundButton.dart';
 
 class attendanceTab extends StatefulWidget {
-  attendanceTab({
+  const attendanceTab({
     super.key,
   });
 
@@ -174,13 +175,12 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-       ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Holiday Applyed successfully'),
           duration: Duration(seconds: 2),
         ),
       );
-     
     } else {
       print('Failed to mark attendance: ${response.statusCode}');
       print('Response body: ${response.body}');
@@ -203,7 +203,7 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-       ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Attendance Update successfully'),
           duration: Duration(seconds: 2),
@@ -229,7 +229,7 @@ class _attendanceTabState extends State<attendanceTab> {
     );
 
     if (response.statusCode == 200) {
-       ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Attendance Mark successfully'),
           duration: Duration(seconds: 2),
@@ -301,7 +301,7 @@ class _attendanceTabState extends State<attendanceTab> {
                               });
                               Navigator.of(context).pop();
                             },
-                            events: [], // Pass your list of events here
+                            events: const [], // Pass your list of events here
                           ),
                         ),
                       );
@@ -330,8 +330,9 @@ class _attendanceTabState extends State<attendanceTab> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildDropdownField(
-                labelTitel: 'Select Class',
+              buildDropdownField(
+                context: context,
+                noDataMessage: 'No Calss Available',
                 labelText: ClassLabel,
                 value: classes.map((e) => e['id']).contains(selectedClass)
                     ? selectedClass
@@ -341,9 +342,7 @@ class _attendanceTabState extends State<attendanceTab> {
                           value: classItem['id']!,
                           child: Text(
                             classItem['name']!,
-                            style: const TextStyle(
-                                fontSize: 18,
-                                color: Color.fromARGB(255, 77, 74, 74)),
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ))
                     .toList(),
@@ -359,8 +358,9 @@ class _attendanceTabState extends State<attendanceTab> {
                 },
                 isLoading: isLoadingClasses,
               ),
-              _buildDropdownField(
-                labelTitel: 'Select Section',
+              buildDropdownField(
+                noDataMessage: 'No Section Available',
+                context: context,
                 labelText: SectionLabel,
                 value: sections.map((e) => e['id']).contains(selectedSection)
                     ? selectedSection
@@ -370,9 +370,7 @@ class _attendanceTabState extends State<attendanceTab> {
                           value: sectionItem['id']!,
                           child: Text(
                             sectionItem['name']!,
-                            style: const TextStyle(
-                                fontSize: 18,
-                                color: Color.fromARGB(255, 77, 74, 74)),
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ))
                     .toList(),
@@ -408,56 +406,6 @@ class _attendanceTabState extends State<attendanceTab> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?)? onChanged,
-    required bool isLoading,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
-          child: isLoading
-              ? const CircularProgressIndicator(
-                  color: Color.fromARGB(255, 93, 216, 208),
-                )
-              : DropdownButtonFormField<String>(
-                  value: items.isNotEmpty
-                      ? value
-                      : null, // Ensure value is null when items are empty
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      color: Color.fromARGB(255, 77, 74, 74)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white),
-                  hint: Text(
-                    items.isNotEmpty ? labelText : 'No options available',
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items,
-                  onChanged: items.isNotEmpty ? onChanged : null,
-                ),
-        ),
-      ),
     );
   }
 
@@ -639,7 +587,7 @@ class _attendanceTabState extends State<attendanceTab> {
           isLoadingAttendance
               ? const Center(
                   child: CircularProgressIndicator(
-                    color: const Color.fromARGB(255, 93, 216, 208),
+                    color: Color.fromARGB(255, 93, 216, 208),
                   ),
                 )
               : Container(

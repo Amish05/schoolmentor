@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:school_mentor/tutorialButton.dart';
 
 class NotificationsScreen extends StatelessWidget {
+  const NotificationsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -52,6 +54,8 @@ class NotificationsList extends StatelessWidget {
       'time': '07:40PM',
     };
   });
+
+  NotificationsList({super.key});
 
   @override
   Widget build(BuildContext context) {

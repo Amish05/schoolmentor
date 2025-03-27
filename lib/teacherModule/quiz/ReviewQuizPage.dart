@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:school_mentor/teacherModule/quiz/quizhome.dart';
 import 'package:school_mentor/teacherModule/quiz/StartquizPage.dart';
@@ -8,7 +7,7 @@ class ReviewQuizPage extends StatelessWidget {
   final int skippedQuestions;
   final List<Question> questions;
 
-  ReviewQuizPage({required this.skippedQuestions, required this.questions});
+  const ReviewQuizPage({super.key, required this.skippedQuestions, required this.questions});
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +201,7 @@ class ReviewQuizPage extends StatelessWidget {
                     onPressed: () {
                       Navigator.pop(context);
                       Navigator.push(context,
-                          MaterialPageRoute(builder: (context) => QuizHome()));
+                          MaterialPageRoute(builder: (context) => const QuizHome()));
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -231,7 +230,7 @@ class ReviewQuizPage extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => StartQuizPage()));
+                              builder: (context) => const StartQuizPage()));
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color.fromRGBO(78, 116, 249, 1),

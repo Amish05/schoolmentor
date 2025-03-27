@@ -6,14 +6,9 @@ import 'package:school_mentor/etube/etube-main.dart';
 import 'package:school_mentor/etube/video_player.dart';
 
 class SearchScreen extends StatefulWidget {
-  final  userToken;
-  final  userId;
-  final String baseUrl;
+  
 
-  SearchScreen({
-    required this.userToken,
-    required this.userId,
-    required this.baseUrl,
+  const SearchScreen({super.key, 
   });
 
   @override
@@ -61,19 +56,15 @@ class _SearchScreenState extends State<SearchScreen> {
       MaterialPageRoute(
         builder: (context) => CategorySearchScreen(
           category: category,
-          userToken: widget.userToken,
-          userId: widget.userId,
-          baseUrl: widget.baseUrl,
-        ),
       ),
-    );
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Search Categories'),
+        title: const Text('Search Categories'),
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
@@ -83,14 +74,14 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Search Categories',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Wrap(
               spacing: 8.0,
               runSpacing: 8.0,
@@ -105,22 +96,22 @@ class _SearchScreenState extends State<SearchScreen> {
                 );
               }).toList(),
             ),
-            SizedBox(height: 32),
-            Text(
+            const SizedBox(height: 32),
+            const Text(
               'Recent Searches',
               style: TextStyle(
                 fontSize: 18,
                 color: Colors.grey,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             if (recentSearches.isNotEmpty)
               Column(
                 children: recentSearches.map((search) {
                   return ListTile(
                     title: Text(search),
                     trailing: IconButton(
-                      icon: Icon(Icons.close),
+                      icon: const Icon(Icons.close),
                       onPressed: () {
                         _removeRecentSearch(search);
                       },
@@ -137,15 +128,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
 class CategorySearchScreen extends StatefulWidget {
   final String category;
-  final  userToken;
-  final  userId;
-  final String baseUrl;
 
-  CategorySearchScreen({
-    required this.category,
-    required this.userToken,
-    required this.userId,
-    required this.baseUrl,
+  const CategorySearchScreen({super.key, 
+  required this.category
   });
 
   @override
@@ -171,7 +156,7 @@ class _CategorySearchScreenState extends State<CategorySearchScreen> {
     });
 
     final Uri apiUrl = Uri.parse(
-      '${widget.baseUrl}/etube/${widget.userId}/content/foryou/?category=${widget.category}',
+      '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/foryou/?category=${widget.category}',
     );
 
     try {
@@ -220,7 +205,7 @@ class _CategorySearchScreenState extends State<CategorySearchScreen> {
       appBar: AppBar(
         title: Text(widget.category),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -243,22 +228,22 @@ class _CategorySearchScreenState extends State<CategorySearchScreen> {
                 hintText: 'Search',
                 filled: true,
                 fillColor: Colors.grey[200],
-                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                   borderSide: BorderSide.none,
                 ),
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
+                prefixIcon: const Icon(Icons.search, color: Colors.grey),
               ),
             ),
           ),
           Expanded(
             child: isLoading
-                ? Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator())
                 : errorMessage.isNotEmpty
                     ? Center(child: Text(errorMessage))
                     : filteredVideos.isEmpty
-                        ? Center(child: Text('No videos available.'))
+                        ? const Center(child: Text('No videos available.'))
                         : ListView.builder(
                             itemCount: filteredVideos.length,
                             itemBuilder: (context, index) {
@@ -280,9 +265,7 @@ class _CategorySearchScreenState extends State<CategorySearchScreen> {
                                     MaterialPageRoute(
                                       builder: (context) => VideoPlayerPage(
                                         video: Video.fromJson(video),
-                                        userToken: widget.userToken,
-                                        userId: widget.userId,
-                                        baseUrl: widget.baseUrl,
+                                       
                                       ),
                                     ),
                                   );

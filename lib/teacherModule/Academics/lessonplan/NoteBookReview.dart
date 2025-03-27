@@ -139,6 +139,10 @@ class _NoteBookreviewState extends State<NoteBookreview> {
                         child: ElevatedButton(
                           onPressed: () {
                             Navigator.pop(context);
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -265,54 +269,52 @@ class _NoteBookreviewState extends State<NoteBookreview> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 25.0, bottom: 10),
-                child: Expanded(
-                  child: SizedBox(
-                    width: 100.0,
-                    height: 100.0,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      fit: StackFit.expand,
-                      children: [
-                        CircularProgressIndicator(
-                          value: questionCount.toDouble(),
-                          strokeWidth: 12.0,
-                          backgroundColor:
-                              const Color.fromARGB(129, 255, 255, 255),
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                        Center(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: questionCount.toString(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 28.0,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                child: SizedBox(
+                  width: 100.0,
+                  height: 100.0,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    fit: StackFit.expand,
+                    children: [
+                      CircularProgressIndicator(
+                        value: questionCount.toDouble(),
+                        strokeWidth: 11.0,
+                        backgroundColor:
+                            const Color.fromARGB(129, 255, 255, 255),
+                        valueColor:
+                            const AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                      Center(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: questionCount.toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28.0,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                TextSpan(
-                                  text: '/$questionCount',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16.0,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                              ),
+                              TextSpan(
+                                text: '/$questionCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16.0,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w500,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10.0),
+              const SizedBox(width: 20.0),
               Expanded(
                 child: Text(
                   "Answers $questionCount out of $questionCount questions",

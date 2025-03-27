@@ -6,7 +6,7 @@ import 'package:school_mentor/ServerUser.dart';
 
 
 Future<String?> downloadAndSavePDF(
-    String fileName, String challanId, String userId, String User_token) async {
+    String fileName, String challanId, String userId, String userToken) async {
   Dio dio = Dio();
   String url =
       '${ServerUser().baseUrl}/api/fee/$userId/download/challan/?challan_id=$challanId';
@@ -16,7 +16,7 @@ Future<String?> downloadAndSavePDF(
     if (await Permission.storage.request().isGranted) {
       // Get the directory to save the file
       Directory? externalDir = await getExternalStorageDirectory();
-      String appDocPath = externalDir!.path.split('Android')[0] + 'Download/';
+      String appDocPath = '${externalDir!.path.split('Android')[0]}Download/';
       String fullPath = '$appDocPath/$fileName.pdf';
 
       // Set up the headers with the authorization token

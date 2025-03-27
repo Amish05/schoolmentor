@@ -8,7 +8,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final int currentQuestion;
   final int totalQuestions;
 
-  CustomAppBar({
+  const CustomAppBar({super.key, 
     required this.currentQuestion,
     required this.totalQuestions,
   });

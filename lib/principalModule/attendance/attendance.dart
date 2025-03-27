@@ -6,7 +6,7 @@ import 'package:school_mentor/principalModule/attendance/attendanceDetialtab.dar
 import 'package:school_mentor/tutorialButton.dart';
 
 class attendance extends StatefulWidget {
-  attendance({
+  const attendance({
     super.key,
   });
 
@@ -20,6 +20,7 @@ class _attendanceState extends State<attendance> {
     super.initState();
   }
 
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
@@ -34,10 +35,10 @@ class _attendanceState extends State<attendance> {
                 color: Color.fromARGB(255, 51, 51, 51)),
           ),
         ),
-        body: SingleChildScrollView(
+        body: const SingleChildScrollView(
           child: Column(
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(20),
                 child: TutorialButton(),
               ),

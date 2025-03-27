@@ -19,7 +19,7 @@ class _AcademicsPagetabsState extends State<AcademicsPagetabs> {
   late List<String> months;
   late List<String> Academics_Student;
 
-  PageController _pageController = PageController();
+  final PageController _pageController = PageController();
 
   final List<String> Academics_tab = [
     'Lesson Plans',
@@ -48,7 +48,7 @@ class _AcademicsPagetabsState extends State<AcademicsPagetabs> {
                 onTap: () {
                   setState(() => selectedIndex = index);
                   _pageController.animateToPage(index,
-                      duration: Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 300),
                       curve: Curves.easeInOut);
                 },
                 child: Column(

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/studentmodule/StudentuserData.dart';
 import 'package:school_mentor/ServerUser.dart';
@@ -28,7 +29,7 @@ class _FeeStudentSummaryState extends State<FeeStudentSummary> {
   late List<String> months;
   late String challanId;
   late List<Map<String, dynamic>> FeeStudent_Summary = [];
-
+  bool isloading = false;
   String calculateAdjustedFee(Map<String, dynamic> studentFee) {
     final currentFee = studentFee['current_fee'] ?? 0.0;
 
@@ -72,7 +73,7 @@ class _FeeStudentSummaryState extends State<FeeStudentSummary> {
         'Authorization': 'Bearer ${ServerUser().userToken}',
       },
     );
-
+   
     if (response.statusCode == 200) {
       setState(() {
         final data = json.decode(response.body);
@@ -164,8 +165,10 @@ class _FeeStudentSummaryState extends State<FeeStudentSummary> {
             ),
             child: Column(
               children: [
-                _buildDropdownField(
-                  labelTitel: 'Month',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'Select Month',
                   labelText: months[selectedMonth],
                   value: selectedMonth.toString(),
                   items: months
@@ -190,8 +193,10 @@ class _FeeStudentSummaryState extends State<FeeStudentSummary> {
                     selectedMonth = int.parse(value!);
                   }),
                 ),
-                _buildDropdownField(
-                  labelTitel: 'Year',
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'Select Year',
                   labelText: yearLabel,
                   value: selectedYear.toString(),
                   items:
@@ -229,46 +234,6 @@ class _FeeStudentSummaryState extends State<FeeStudentSummary> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items,
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
-      ),
     );
   }
 

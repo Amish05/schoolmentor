@@ -1,6 +1,7 @@
 // ignore_for_file: camel_case_types, library_private_types_in_public_api, use_key_in_widget_constructors, non_constant_identifier_names
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/teacherModule/syllabus/ViewSyllabus.dart';
 
@@ -32,7 +33,7 @@ class _syllabusTabsState extends State<syllabusTabs> {
   late List<String> Subject;
   late List<String> Exam;
   final PageController _pageController = PageController();
-
+  bool isloading = false;
   final List<String> Syllabus_tab = [
     'Upload',
     'Syllabus View',
@@ -205,37 +206,81 @@ class _syllabusTabsState extends State<syllabusTabs> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Class Available',
                   labelText: 'Class',
                   value: selectedClass,
-                  items: Class,
+                  items: Class.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedClass = value!;
                     ClassLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Section Available',
                   labelText: 'Section',
                   value: selectedSection.toString(),
-                  items: Section,
+                  items: Section.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedSection = value!;
                     SectionLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: "No Term Available",
                   labelText: 'Term',
                   value: selectedTerm.toString(),
-                  items: Term,
+                  items: Term.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedTerm = value!;
                     TermLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Exam Available',
                   labelText: 'Exam',
                   value: selectedExam.toString(),
-                  items: Exam,
+                  items: Exam.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedExam = value!;
                     ExamLabel = value;
@@ -384,46 +429,101 @@ class _syllabusTabsState extends State<syllabusTabs> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Class Available',
                   labelText: 'Class',
                   value: selectedClass,
-                  items: Class,
+                  items: Class.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedClass = value!;
                     ClassLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Section Available',
                   labelText: 'Section',
                   value: selectedSection.toString(),
-                  items: Section,
+                  items: Section.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedSection = value!;
                     SectionLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Exam Available',
                   labelText: 'Exam',
                   value: selectedExam.toString(),
-                  items: Exam,
+                  items: Exam.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedExam = value!;
                     ExamLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Term Available',
                   labelText: 'Term',
                   value: selectedTerm.toString(),
-                  items: Term,
+                  items: Term.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedTerm = value!;
                     TermLabel = value;
                   }),
                 ),
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Subject Available',
                   labelText: 'Subject',
                   value: selectedSubject.toString(),
-                  items: Subject,
+                  items: Subject.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedSubject = value!;
                     SubjectLabel = value;
@@ -557,54 +657,6 @@ class _syllabusTabsState extends State<syllabusTabs> {
     );
   }
 
-  Widget _buildDropdownField({
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items
-                .map((item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    ))
-                .toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildDropdownFieldSmall({
     required String labelText,
     required String value,
@@ -621,25 +673,33 @@ class _syllabusTabsState extends State<syllabusTabs> {
       ),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-            items: items
-                .map((item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    ))
-                .toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
+          padding:
+              const EdgeInsets.only(top: 8, left: 10, right: 11, bottom: 8),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 5.5),
+              child: DropdownButtonFormField<String>(
+                value: value,
+                isExpanded: true,
+                dropdownColor: const Color.fromARGB(245, 199, 186, 232),
+                decoration: const InputDecoration.collapsed(hintText: ''),
+                icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                    color: Colors.white),
+                items: items
+                    .map((item) => DropdownMenuItem<String>(
+                          value: item,
+                          child: Text(
+                            item,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              color: Colors.white,
+                            ),
+                          ),
+                        ))
+                    .toList(),
+                onChanged: items.isNotEmpty ? onChanged : null,
+              ),
+            ),
           ),
         ),
       ),

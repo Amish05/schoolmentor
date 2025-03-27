@@ -1,6 +1,7 @@
 // ignore_for_file: non_constant_identifier_names, library_private_types_in_public_api, avoid_print
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 
 class DateSheetTab extends StatefulWidget {
@@ -20,7 +21,7 @@ class _DateSheetTabState extends State<DateSheetTab> {
   late List<String> Class;
   late List<String> Section;
   late List<String> Subject;
-
+  bool isloading = false;
   @override
   void initState() {
     super.initState();
@@ -131,31 +132,61 @@ class _DateSheetTabState extends State<DateSheetTab> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildDropdownField(
-                        labelTitel: 'Pre-1',
+                      buildDropdownField(
+                        context: context,
+                        isLoading: isloading,
                         labelText: 'Class',
+                        noDataMessage: "No Class Available",
                         value: selectedClass,
-                        items: Class,
+                        items: Class.map((String item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }).toList(),
                         onChanged: (value) => setState(() {
                           selectedClass = value!;
                           ClassLabel = value;
                         }),
                       ),
-                      _buildDropdownField(
-                        labelTitel: 'A',
+                      buildDropdownField(
+                        context: context,
                         labelText: 'Section',
                         value: selectedSection.toString(),
-                        items: Section,
+                        items: Section.map((String item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }).toList(),
+                        isLoading: isloading,
+                        noDataMessage: 'No Section Available',
                         onChanged: (value) => setState(() {
                           selectedSection = value!;
                           SectionLabel = value;
                         }),
                       ),
-                      _buildDropdownField(
-                        labelTitel: 'Final Year',
+                      buildDropdownField(
                         labelText: 'Subject',
                         value: selectedSubject.toString(),
-                        items: Subject,
+                        items: Subject.map((String item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }).toList(),
+                        context: context,
+                        isLoading: isloading,
+                        noDataMessage: 'No Subject Available',
                         onChanged: (value) => setState(() {
                           selectedSubject = value!;
                           SubjectLabel = value;
@@ -330,54 +361,6 @@ class _DateSheetTabState extends State<DateSheetTab> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items.map((String item) {
-              return DropdownMenuItem<String>(
-                value: item,
-                child: Text(
-                  item,
-                  style: const TextStyle(color: Colors.black),
-                ),
-              );
-            }).toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
         ),
       ),
     );

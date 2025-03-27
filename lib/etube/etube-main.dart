@@ -10,15 +10,8 @@ import 'package:school_mentor/tutorialButton.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ETUBE extends StatefulWidget {
-  final userToken;
-  final userId;
-  final String baseUrl;
-
   const ETUBE({
     Key? key,
-    required this.userToken,
-    required this.userId,
-    required this.baseUrl,
   }) : super(key: key);
 
   @override
@@ -66,11 +59,7 @@ class _ETUBEState extends State<ETUBE> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => SearchScreen(
-                          userToken: widget.userToken,
-                          userId: widget.userId,
-                          baseUrl: widget.baseUrl,
-                        ),
+                        builder: (context) => const SearchScreen(),
                       ),
                     );
                   },
@@ -94,11 +83,15 @@ class _ETUBEState extends State<ETUBE> {
             ],
           ),
         ),
+        backgroundColor: Colors.white,
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
               const TutorialButton(),
+              const SizedBox(
+                height: 10,
+              ),
               TabBar(
                 indicatorColor: Colors.blue,
                 labelColor: Colors.blue,
@@ -128,7 +121,7 @@ class _ETUBEState extends State<ETUBE> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(child: Text('${snapshot.error}'));
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text('No videos available.'));
         }
@@ -145,9 +138,6 @@ class _ETUBEState extends State<ETUBE> {
                   MaterialPageRoute(
                     builder: (context) => VideoPlayerPage(
                       video: video,
-                      userToken: widget.userToken,
-                      userId: widget.userId,
-                      baseUrl: widget.baseUrl,
                     ),
                   ),
                 );
@@ -163,10 +153,9 @@ class _ETUBEState extends State<ETUBE> {
   Future<List<Video>> fetchVideos(String category) async {
     final Uri apiUrl = category == 'For You'
         ? Uri.parse(
-            '${widget.baseUrl}/etube/${widget.userId}/content/foryou/?channel=')
+            '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/foryou/')
         : Uri.parse(
-            '${widget.baseUrl}/etube/${widget.userId}/content/foryou/?category=$category');
-
+            '${ServerUser().baseUrl}/api/etube/${ServerUser().userId}/content/foryou/?category=$category');
     try {
       final response = await http.get(
         apiUrl,
@@ -234,7 +223,7 @@ class Video {
 
 class VideoCard extends StatelessWidget {
   final Video video;
-  VideoCard({required this.video});
+  const VideoCard({super.key, required this.video});
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +232,7 @@ class VideoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       elevation: 5,
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      margin: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 8.0),
       child: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Column(
@@ -341,7 +330,7 @@ class DynamicNetworkImage extends StatelessWidget {
             width: double.infinity,
             height: 180,
             fit: BoxFit.cover,
-            placeholderBuilder: (context) => CircularProgressIndicator(),
+            placeholderBuilder: (context) => const CircularProgressIndicator(),
             // errorBuilder: (context, error, stackTrace) =>
             //     Icon(Icons.error, color: Colors.red), // Error icon if loading fails
           )
@@ -352,10 +341,10 @@ class DynamicNetworkImage extends StatelessWidget {
             fit: BoxFit.cover,
             loadingBuilder: (context, child, loadingProgress) {
               if (loadingProgress == null) return child;
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             },
             errorBuilder: (context, error, stackTrace) =>
-                Icon(Icons.broken_image, size: 180),
+                const Icon(Icons.broken_image, size: 180),
           );
   }
 }

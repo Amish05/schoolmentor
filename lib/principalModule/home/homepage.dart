@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:school_mentor/ServerUser.dart';
 import 'package:school_mentor/principalModule/esential/academic_operations.dart';
 import 'package:school_mentor/principalModule/esential/carousel_slider.dart';
 import 'package:school_mentor/tutorialButton.dart';

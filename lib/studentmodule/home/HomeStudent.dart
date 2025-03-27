@@ -238,6 +238,14 @@ class _HomeState extends State<HomeStudent> {
                     );
                   },
                 ),
+                ListTile(
+                  leading: const Icon(Icons.password_rounded),
+                  title: const Text('Logout'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pop(context);
+                  },
+                ),
               ],
             ),
           ),
@@ -287,13 +295,11 @@ class _HomeState extends State<HomeStudent> {
                     HomePage(
                       studentData: widget.studentData,
                     ),
-                    ETUBE(
-                      userId: widget.studentData.User_id,
-                      userToken: widget.studentData.User_Token,
-                      baseUrl: '${ServerUser().baseUrl}/api',
+                  const  ETUBE(
+                      
                     ),
-                    NotificationsScreen(),
-                    ChatScreen(),
+                 const   NotificationsScreen(),
+                 const   ChatScreen(),
                   ],
                 ),
               ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:school_mentor/principalModule/chats/personal/inbox.dart';
 
 class PersonalChatWidget extends StatelessWidget {
+  const PersonalChatWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -41,24 +43,24 @@ class PersonalChatWidget extends StatelessWidget {
               ),
               title: Text(
                 personName,
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 timeAgo,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Sansa Indira',
                   fontWeight: FontWeight.w300,
                 ),
               ),
               trailing: Container(
-                padding: EdgeInsets.symmetric(horizontal: 27.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 27.0, vertical: 8.0),
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(93, 216, 208, 0.2), // Example color
+                  color: const Color.fromRGBO(93, 216, 208, 0.2), // Example color
                   borderRadius: BorderRadius.circular(20.0),
                 ),
                 child: Text(
                   status,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color.fromRGBO(93, 216, 208, 1), // Text color
                   ),
                 ),

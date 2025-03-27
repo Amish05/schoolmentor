@@ -300,7 +300,7 @@ class _ScheduleWidgetState extends State<ScheduleWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
-                  Container(
+                  SizedBox(
                     width: double.infinity, // Ensure it takes full width
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -336,7 +336,7 @@ class _ScheduleWidgetState extends State<ScheduleWidget> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Container(
+                  SizedBox(
                     width: double.infinity,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

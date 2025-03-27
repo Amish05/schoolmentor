@@ -1,6 +1,7 @@
 // ignore_for_file: camel_case_types, library_private_types_in_public_api, file_names, non_constant_identifier_names, prefer_typing_uninitialized_variables
 
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/tutorialButton.dart';
 import 'package:school_mentor/principalModule/timetable/timetable.dart';
@@ -162,9 +163,8 @@ class _timeTableforClassState extends State<timeTableforClass> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _buildDropdownField(
-                            labelTitel: 'Select Class',
-                            labelText: classLabel,
+                          buildDropdownField(
+context: context,noDataMessage: 'No Class Available',                            labelText: classLabel,
                             value: classes
                                     .map((e) => e['name'])
                                     .contains(selectedClass)
@@ -176,9 +176,8 @@ class _timeTableforClassState extends State<timeTableforClass> {
                                       child: Text(
                                         classItem['name']!,
                                         style: const TextStyle(
-                                            fontSize: 18,
-                                            color: Color.fromARGB(
-                                                255, 77, 74, 74)),
+                                    color: Colors.white,
+                                  ),
                                       ),
                                     ))
                                 .toList(),
@@ -194,9 +193,8 @@ class _timeTableforClassState extends State<timeTableforClass> {
                             },
                             isLoading: isLoadingClasses,
                           ),
-                          _buildDropdownField(
-                            labelTitel: 'Select Section',
-                            labelText: sectionLabel,
+                          buildDropdownField(
+context: context,noDataMessage: 'No Section Available',                            labelText: sectionLabel,
                             value: sections
                                     .map((e) => e['name'])
                                     .contains(selectedSection)
@@ -207,10 +205,9 @@ class _timeTableforClassState extends State<timeTableforClass> {
                                       value: sectionItem['name'],
                                       child: Text(
                                         sectionItem['name']!,
-                                        style: const TextStyle(
-                                            fontSize: 18,
-                                            color: Color.fromARGB(
-                                                255, 77, 74, 74)),
+                                         style: const TextStyle(
+                                    color: Colors.white,
+                                  ),
                                       ),
                                     ))
                                 .toList(),
@@ -263,53 +260,4 @@ class _timeTableforClassState extends State<timeTableforClass> {
     );
   }
 
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-    required bool isLoading,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
-          child: isLoading
-              ? const CircularProgressIndicator(
-                  color: Color.fromARGB(255, 93, 216, 208),
-                )
-              : DropdownButtonFormField<String>(
-                  value: value,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      color: Color.fromARGB(255, 77, 74, 74)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white),
-                      
-                  hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items,
-                  onChanged: items.isNotEmpty ? onChanged : null,
-                ),
-        ),
-      ),
-    );
   }
-}

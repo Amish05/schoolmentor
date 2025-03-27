@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class DateSheetDetailCard extends StatefulWidget {
+  const DateSheetDetailCard({super.key});
+
   @override
   State<DateSheetDetailCard> createState() => _DateSheetDetailCardState();
 }

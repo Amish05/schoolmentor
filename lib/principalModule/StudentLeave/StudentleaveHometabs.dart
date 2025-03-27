@@ -66,11 +66,11 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
 
   Color getBackgroundColor(String status) {
     switch (status.toLowerCase()) {
-      case 'Approved':
+      case 'approved':
         return const Color.fromARGB(255, 239, 251, 250);
-      case 'Pending':
+      case 'pending':
         return const Color.fromARGB(255, 249, 249, 219);
-      case 'Rejected':
+      case 'rejected':
         return const Color.fromARGB(255, 250, 227, 227);
       default:
         return const Color.fromARGB(255, 249, 249, 219);
@@ -79,11 +79,11 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
 
   Color getTextColor(String status) {
     switch (status.toLowerCase()) {
-      case 'Approved':
+      case 'approved':
         return const Color.fromARGB(255, 93, 216, 208);
-      case 'Pending':
+      case 'pending':
         return const Color.fromARGB(255, 205, 207, 75);
-      case 'Rejected':
+      case 'rejected':
         return const Color.fromARGB(255, 255, 89, 89);
       default:
         return const Color.fromARGB(255, 205, 207, 75);
@@ -149,9 +149,9 @@ class _StudentleaveHometabsState extends State<StudentleaveHometabs> {
                           color: Colors.black87,
                         ),
                       ),
-                       Text(
+                      Text(
                         leave['applicant_detail']['member_of'] ?? "Unknown",
-                        style:const TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w400,
                           fontSize: 12,

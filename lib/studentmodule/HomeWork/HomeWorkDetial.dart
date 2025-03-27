@@ -1,10 +1,12 @@
 // ignore_for_file: camel_case_types
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:school_mentor/studentmodule/HomeWork/StudentHomeWorkdata.dart';
 import 'package:school_mentor/studentmodule/HomeWork/homeworkcomments.dart';
 import 'package:school_mentor/studentmodule/StudentuserData.dart';
@@ -35,6 +37,37 @@ class _HomeWorkDetialState extends State<HomeWorkDetial> {
     super.initState();
 
     fetchHomeWorkComents(widget.homework.Id);
+  }
+
+  Future<void> _downloadFile(String url, String filename) async {
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        final directory = await getExternalStorageDirectory();
+        if (directory != null) {
+          final filePath =
+              '${directory.path.split('Android')[0]}Download/$filename';
+          final file = File(filePath);
+          await file.writeAsBytes(response.bodyBytes);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('File downloaded: $filePath')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Unable to access storage')),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to download file')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error downloading file: $e')),
+      );
+    }
   }
 
   Future<void> fetchHomeWorkComents(int Id) async {
@@ -73,7 +106,6 @@ class _HomeWorkDetialState extends State<HomeWorkDetial> {
       print(e);
     } finally {
       setState(() {
-
         isLoading = false;
       });
     }
@@ -245,6 +277,10 @@ class _HomeWorkDetialState extends State<HomeWorkDetial> {
           ),
         ),
         Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: _buildAttachmentsSection(),
+        ),
+        Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, top: 16),
           child: Container(
             padding: const EdgeInsets.all(10),
@@ -352,6 +388,39 @@ class _HomeWorkDetialState extends State<HomeWorkDetial> {
         const SizedBox(
           height: 8,
         ),
+      ],
+    );
+  }
+
+  Widget _buildAttachmentsSection() {
+    if (widget.homework.attachemets == null ||
+        widget.homework.attachemets.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Attachments',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        ...widget.homework.attachemets.asMap().entries.map<Widget>((entry) {
+          int index = entry.key + 1;
+          var attachment = entry.value;
+          return Card(
+            child: ListTile(
+              title: Text('Attachment $index'),
+              trailing: IconButton(
+                icon: const Icon(Icons.download,
+                    color: Color.fromARGB(255, 76, 137, 175)),
+                onPressed: () => _downloadFile(
+                    attachment['file'], 'attachment_${attachment['id']}.png'),
+              ),
+            ),
+          );
+        }).toList(),
       ],
     );
   }

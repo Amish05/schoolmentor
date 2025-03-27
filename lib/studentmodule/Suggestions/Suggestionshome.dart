@@ -3,6 +3,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/studentmodule/Suggestions/ViewAllSuggestion.dart';
 import 'package:school_mentor/studentmodule/Suggestions/buildCardSuggestions.dart';
 import 'package:school_mentor/roundButton.dart';
@@ -22,6 +23,7 @@ class _SuggestionshomeState extends State<Suggestionshome> {
 
   late List<String> SuggestionsAbout;
 
+  bool isloading = false;
   @override
   void initState() {
     super.initState();
@@ -65,7 +67,7 @@ class _SuggestionshomeState extends State<Suggestionshome> {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ViewAllSuggestions(),
+                          builder: (context) => const ViewAllSuggestions(),
                         ));
                   },
                   child: Row(
@@ -101,7 +103,7 @@ class _SuggestionshomeState extends State<Suggestionshome> {
                   )),
             ],
           ),
-          BuildCardSuggestions(
+          const BuildCardSuggestions(
               title: 'English',
               description: 'Testing With Islah Video',
               date: '2024-02-20')
@@ -134,10 +136,21 @@ class _SuggestionshomeState extends State<Suggestionshome> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDropdownField(
+                buildDropdownField(
+                  context: context,
+                  isLoading: isloading,
+                  noDataMessage: 'No Suggestion Available',
                   labelText: 'SuggestionsAbout',
                   value: selectedSuggestionsAbout.toString(),
-                  items: SuggestionsAbout,
+                  items: SuggestionsAbout.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }).toList(),
                   onChanged: (value) => setState(() {
                     selectedSuggestionsAbout = value!;
                     SuggestionsAboutLabel = value;
@@ -166,53 +179,6 @@ class _SuggestionshomeState extends State<Suggestionshome> {
             height: 10,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownField({
-    required String labelText,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 0.9,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8, left: 10, right: 10, bottom: 8),
-          child: DropdownButtonFormField<String>(
-            value: value,
-            isExpanded: true,
-            dropdownColor: const Color.fromARGB(150, 255, 255, 255),
-            decoration: const InputDecoration.collapsed(hintText: ''),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                color: Colors.white),
-                hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-            items: items
-                .map((item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins', color: Colors.black),
-                      ),
-                    ))
-                .toList(),
-            onChanged: items.isNotEmpty ? onChanged : null,
-          ),
-        ),
       ),
     );
   }

@@ -6,7 +6,7 @@ class AttendanceOption extends StatelessWidget {
   final ValueChanged<bool?> onChanged;
   final Color checkColor;
 
-  AttendanceOption({
+  const AttendanceOption({super.key, 
     required this.label,
     required this.value,
     required this.onChanged,
@@ -20,7 +20,7 @@ class AttendanceOption extends StatelessWidget {
         onChanged(!value);
       },
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 10.0),
+        padding: const EdgeInsets.symmetric(vertical: 10.0),
         child: Row(
           children: [
             Container(

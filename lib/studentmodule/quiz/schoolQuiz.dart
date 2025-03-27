@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:school_mentor/_buildDropdown.dart';
 import 'package:school_mentor/roundButton.dart';
 import 'package:school_mentor/tutorialButton.dart';
 import 'package:school_mentor/studentmodule/quiz/subjectcard.dart';
@@ -118,18 +119,17 @@ class _QuizSchoolState extends State<QuizSchool> {
                               height: 2,
                             ),
                           ),
-                          _buildDropdownField(
-                            labelTitel: 'Select Class',
-                            labelText: selectedClass,
+                          buildDropdownField(
+context: context,noDataMessage: "No Class Available",                            labelText: selectedClass,
                             value: selectedClass,
                             items: classes.map((String classItem) {
                               return DropdownMenuItem<String>(
                                 value: classItem,
-                                child: Text(
+                                child:  Text(
                                   classItem,
                                   style: const TextStyle(
-                                    fontSize: 18,
-                                    color: Color.fromARGB(255, 77, 74, 74),
+
+                                    color: Colors.white,
                                   ),
                                 ),
                               );
@@ -214,54 +214,4 @@ class _QuizSchoolState extends State<QuizSchool> {
     );
   }
 
-  Widget _buildDropdownField({
-    required String labelTitel,
-    required String labelText,
-    required String? value,
-    required List<DropdownMenuItem<String>> items,
-    required Function(String?) onChanged,
-    required bool isLoading,
-  }) {
-    return Container(
-      height: 52,
-      width: MediaQuery.of(context).size.width * 1.5,
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color.fromARGB(150, 255, 255, 255),
-      ),
-      child: Center(
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: 8, left: 15, right: 10, bottom: 10),
-          child: isLoading
-              ? const CircularProgressIndicator(
-                  color: Color.fromARGB(255, 93, 216, 208),
-                )
-              : DropdownButtonFormField<String>(
-                  value: value,
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(211, 255, 255, 255),
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: Color.fromARGB(255, 77, 74, 74),
-                  ),
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: Colors.white,
-                  ),
-                  hint: Text(
-                    // Set hint to show when nothing is chosen
-                    labelText,
-                    style: const TextStyle(
-                        fontSize: 18, color: Color.fromARGB(255, 77, 74, 74)),
-                  ),
-                  items: items,
-                  onChanged: items.isNotEmpty ? onChanged : null,
-                ),
-        ),
-      ),
-    );
   }
-}

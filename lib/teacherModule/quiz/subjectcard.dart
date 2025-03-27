@@ -13,7 +13,7 @@ class Subject {
 class SubjectCard extends StatefulWidget {
   final List<Subject> subjectName;
 
-  SubjectCard({
+  const SubjectCard({
     Key? key,
     required this.subjectName,
   }) : super(key: key);
@@ -52,7 +52,7 @@ class _SubjectCardState extends State<SubjectCard> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => StartQuizPage(),
+                      builder: (context) => const StartQuizPage(),
                     ),
                   );
                 });

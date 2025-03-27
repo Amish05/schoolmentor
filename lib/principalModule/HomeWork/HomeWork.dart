@@ -27,10 +27,10 @@ class _HomeWorkState extends State<HomeWork> {
                 color: Color.fromARGB(255, 51, 51, 51)),
           ),
         ),
-        body: SingleChildScrollView(
+        body: const SingleChildScrollView(
           child: Column(
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(20),
                 child: TutorialButton(),
               ),

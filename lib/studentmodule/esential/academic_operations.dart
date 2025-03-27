@@ -175,7 +175,7 @@ class _academic_operationsState extends State<academic_operations> {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NoticeBoard(
+                      builder: (context) => const NoticeBoard(
                       ),
                     ));
               },

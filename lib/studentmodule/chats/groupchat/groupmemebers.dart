@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class GroupMembersScreen extends StatelessWidget {
   final String groupName;
 
-  GroupMembersScreen({required this.groupName});
+  const GroupMembersScreen({super.key, required this.groupName});
 
   @override
   Widget build(BuildContext context) {
@@ -11,14 +11,14 @@ class GroupMembersScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
         title: Text(
           groupName,
-          style: TextStyle(color: Colors.black, fontFamily: 'Poppins'),
+          style: const TextStyle(color: Colors.black, fontFamily: 'Poppins'),
           textAlign: TextAlign.center,
         ),
       ),
@@ -33,10 +33,10 @@ class GroupMembersScreen extends StatelessWidget {
           Color containerColor;
           Color textColor;
           if (index % 2 == 0) {
-            containerColor = Color.fromRGBO(93, 216, 208, 0.14);
-            textColor = Color.fromRGBO(93, 216, 208, 1);
+            containerColor = const Color.fromRGBO(93, 216, 208, 0.14);
+            textColor = const Color.fromRGBO(93, 216, 208, 1);
           } else {
-            containerColor = Color.fromRGBO(230, 230, 230, 1);
+            containerColor = const Color.fromRGBO(230, 230, 230, 1);
             textColor = Colors.black;
           }
 
@@ -46,15 +46,15 @@ class GroupMembersScreen extends StatelessWidget {
           return Column(
             children: [
               Container(
-                margin: EdgeInsets.symmetric(horizontal: 16.0),
-                padding: EdgeInsets.all(16.0),
+                margin: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
                   color: containerColor,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(index == 0 ? 13.0 : 0),
                     topRight: Radius.circular(index == 0 ? 10.0 : 0),
                   ),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: Color.fromRGBO(27, 25, 86, 0.1),
                       offset: Offset(0, 4),
@@ -90,9 +90,9 @@ class GroupMembersScreen extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: EdgeInsets.symmetric(horizontal: 16.0),
-                padding: EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
+                margin: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.all(16.0),
+                decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(10.0),
@@ -114,7 +114,7 @@ class GroupMembersScreen extends StatelessWidget {
                       flex: 3,
                       child: Text(
                         name,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.black,
                         ),
                       ),
@@ -123,7 +123,7 @@ class GroupMembersScreen extends StatelessWidget {
                       flex: 2,
                       child: Text(
                         fatherName,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.black,
                         ),
                       ),
@@ -131,7 +131,7 @@ class GroupMembersScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 8.0), // Add some spacing between groups
+              const SizedBox(height: 8.0), // Add some spacing between groups
             ],
           );
         },
