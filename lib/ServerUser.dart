@@ -7,7 +7,10 @@ class ServerUser {
   String school_id;
 
   static final ServerUser _instance = ServerUser._internal(
-    baseUrl: 'http://142.93.216.46',
+    baseUrl: const String.fromEnvironment(
+      'API_BASE_URL',
+      defaultValue: '',
+    ),
     userToken: '',
     userId: '',
     phoneNo: '',
